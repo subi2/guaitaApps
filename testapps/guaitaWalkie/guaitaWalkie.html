@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  guaitaWalkie 0.2.0 — walkie-talkie web (prémer per parlar) sobre WebRTC
+  guaitaWalkie 0.3.0 — walkie-talkie web (prémer per parlar) sobre WebRTC
   Copyright (C) 2026 SBS BiM Consulting, Jordi Subirós
   SPDX-License-Identifier: AGPL-3.0-only
 
@@ -20,8 +20,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b0d0a">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icones/icona-180.png">
-<link rel="icon" type="image/svg+xml" href="icones/favicon.svg">
+<link rel="apple-touch-icon" href="../icones/icona-180.png">
+<link rel="icon" type="image/svg+xml" href="../icones/favicon.svg">
 <title>guaitaWalkie</title>
 <style>
 :root{
@@ -36,72 +36,77 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:15px/1.4 var(--font)}
 body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button,input{font:inherit;color:inherit}
-/* capçalera i menú */
-header{display:flex;align-items:center;gap:10px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line);position:relative;z-index:20}
-.logo{display:grid;grid-template-columns:7px 7px;gap:2px;flex:none}
-.logo i{width:7px;height:7px;border-radius:1px;background:var(--acid)}
+/* capçalera i menú hamburguesa */
+header{display:flex;align-items:center;gap:10px;padding:10px 12px;position:relative;z-index:20}
+.logo{display:grid;grid-template-columns:9px 9px;gap:2px;flex:none}
+.logo i{width:9px;height:9px;border-radius:2px;background:var(--acid)}
 .logo i:nth-child(2){background:var(--magenta)}.logo i:nth-child(3){background:var(--cyan)}.logo i:nth-child(4){background:var(--yellow)}
-.brand{font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.brand{font-weight:700;font-size:18px;letter-spacing:.01em;white-space:nowrap}
 .brand b{color:var(--acid)}
-.menubar{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
-.mi{position:relative}
-.mt{background:none;border:0;padding:6px 9px;border-radius:4px;cursor:pointer;font-size:14px}
-.mi.open>.mt,.mt:hover{background:var(--panel2);color:var(--acid)}
-.dd,.dd2{display:none;position:absolute;min-width:220px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px;box-shadow:0 8px 24px #000a}
-.dd{top:100%;right:0}
-.mi.open>.dd{display:block}
-.sub{position:relative}
-.dd2{top:-5px;right:100%}
-.sub.open>.dd2{display:block}
-.dd button{display:flex;width:100%;align-items:center;gap:8px;background:none;border:0;text-align:left;padding:8px 10px;border-radius:4px;cursor:pointer;font-size:14px}
-.dd button:hover:not(:disabled){background:#222a25;color:var(--acid)}
-.dd button:disabled{opacity:.4;cursor:default}
-.dd button::before{content:"";width:12px;flex:none;text-align:center}
-.dd button.on::before{content:"✓";color:var(--acid)}
-.dd .st::after{content:"◂";margin-left:auto;color:var(--dim)}
-.dd hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+.ibtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--txt);cursor:pointer;flex:none}
+.ibtn:hover{color:var(--acid);border-color:var(--acid-d)}
+#menuBtn{margin-left:auto}
+#drawer{position:fixed;inset:0;z-index:40;background:#0009;display:none;justify-content:flex-end}
+#drawer.show{display:flex}
+.dpanel{width:86%;max-width:340px;height:100%;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:auto;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.dhead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.dhead b{letter-spacing:.12em;font-size:14px}.dhead small{font-family:var(--mono);color:var(--dim);font-size:12px}
+.dhead .ibtn{margin-left:auto;background:var(--bg)}
+.grp{border-bottom:1px solid var(--line)}
+.gh{display:flex;align-items:center;width:100%;min-height:52px;padding:0 14px;background:none;border:0;font-size:16px;font-weight:600;text-align:left;cursor:pointer}
+.gh::after{content:"";width:8px;height:8px;margin-left:auto;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(-45deg);transition:transform .2s}
+.grp.open .gh::after{transform:rotate(45deg)}
+.gb{display:none;padding-bottom:8px}
+.grp.open .gb{display:block}
+.gb button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 14px 0 28px;background:none;border:0;text-align:left;cursor:pointer;font-size:15px}
+.gb button:hover:not(:disabled){color:var(--acid)}
+.gb button:disabled{opacity:.4;cursor:default}
+.gb button.on::after{content:"✓";margin-left:auto;color:var(--acid);font-family:var(--mono)}
+.gb .sub{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;padding:8px 14px 2px 28px}
+.kbd{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--dim);border:1px solid var(--dim);border-bottom-width:2px;border-radius:5px;padding:0 6px}
+#log{font-family:var(--mono);font-size:11px;color:var(--dim);max-height:200px;overflow:auto;white-space:pre-wrap;padding:0 14px 0 28px}
+.dver{margin-top:auto;padding:14px;font-size:12px;color:var(--dim);line-height:1.5}
 /* cos */
-main{flex:1;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px;overflow:auto}
-.wrap{width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}
+main{flex:1;display:flex;flex-direction:column;align-items:center;padding:4px 12px 14px;overflow:auto;min-height:0}
+.wrap{width:100%;max-width:520px;flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
 .row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
 label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--dim);flex:1;min-width:120px}
-input[type=text]{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:8px;font-family:var(--mono);font-size:15px}
+input[type=text]{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-family:var(--mono);font-size:16px}
 input[type=text]:focus{outline:none;border-color:var(--acid)}
-.btn{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:8px 12px;cursor:pointer}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
 .btn:hover{border-color:var(--acid);color:var(--acid)}
 .btn.pri{background:var(--acid);color:#000;border-color:var(--acid);font-weight:600}
 .btn.pri:hover{color:#000;filter:brightness(1.1)}
-#status{font-family:var(--mono);font-size:13px;display:flex;gap:8px;align-items:center}
-#status .dot{width:9px;height:9px;border-radius:50%;background:var(--dim);flex:none}
-#status[data-s=connected] .dot{background:var(--acid);box-shadow:0 0 8px var(--acid)}
-#status[data-s=connecting] .dot,#status[data-s=reconnecting] .dot{background:var(--amber)}
-#status[data-s=error] .dot{background:var(--red)}
-#chanLbl{margin-left:auto;color:var(--acid)}
+/* pantalla LCD */
+.lcdBox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:9px}
+#lcd{background:#c5d39b;border-radius:10px;padding:9px 13px;box-shadow:inset 0 2px 6px #0006;font-family:var(--mono);color:#1d2414}
+.lcdTop{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+#lcd[data-s=error] #lcdState{color:#7a1208}
+.lcdCh{display:flex;align-items:baseline;gap:10px;margin-top:2px;min-width:0}
+.lcdCh span{font-size:13px;font-weight:600}
+#lcdChan{font-size:clamp(22px,8vw,32px);font-weight:600;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#who{font-size:13px;font-weight:600;min-height:18px;text-transform:uppercase}
+/* VU analògic */
+.vuBox{background:#000;border-radius:16px;padding:9px;box-shadow:0 0 0 1px var(--line),0 10px 22px #0008}
+#vuSvg{display:block;width:100%;height:auto}
 /* PTT */
-.pttZone{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0}
+.pttZone{flex:1;min-height:230px;display:flex;align-items:center;justify-content:center;border-radius:22px;border:1px solid var(--line);background-color:var(--panel);background-image:radial-gradient(circle,var(--bg) 2.2px,transparent 2.6px);background-size:14px 14px}
 .keycap{display:inline-block;font-family:var(--mono);border:1px solid var(--dim);border-bottom-width:3px;border-radius:6px;padding:2px 10px;background:var(--bg);color:var(--acid);font-size:18px;margin:6px 0}
-#ptt{width:min(62vw,220px);height:min(62vw,220px);border-radius:50%;border:3px solid var(--acid-d);
-  background:radial-gradient(circle at 35% 30%,#1f2a1c,#0e120f 70%);color:var(--acid);font-weight:700;font-size:20px;letter-spacing:.08em;
-  cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;transition:transform .05s}
-#ptt:disabled{opacity:.35;cursor:default}
-#ptt.tx{border-color:var(--red);color:#fff;background:radial-gradient(circle at 35% 30%,#ff6b5d,#8a1208 75%);transform:scale(.97);box-shadow:0 0 28px #ff4d3d88}
-#ptt.rx{border-color:var(--acid);box-shadow:0 0 22px #c6ff0055}
-#ptt small{display:block;font-size:11px;font-weight:400;letter-spacing:0;opacity:.75;margin-top:4px}
-#vu{display:flex;gap:2px;width:min(80vw,300px);height:12px}
-#vu i{flex:1;background:#1c231e;border-radius:1px}
-#vu i.l{background:var(--acid)} #vu i.l.m{background:var(--amber)} #vu i.l.h{background:var(--red)}
-#who{font-family:var(--mono);min-height:1.4em;color:var(--acid);text-align:center}
-#who.busy{color:var(--amber)}
-#members{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
-#members li{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:4px;background:var(--panel2);font-size:14px}
+#ptt{width:min(52vw,200px);height:min(52vw,200px);border-radius:50%;border:4px solid var(--acid);
+  background:radial-gradient(circle at 35% 30%,#2b3a1c,#0e120c 72%);color:var(--acid);font-weight:700;font-size:24px;letter-spacing:.12em;
+  box-shadow:0 0 0 6px var(--bg),0 0 28px #c6ff002e;
+  cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;transition:transform .06s,box-shadow .12s}
+#ptt:disabled{opacity:.35;cursor:default;box-shadow:0 0 0 6px var(--bg)}
+#ptt.tx{border-color:var(--red);color:#fff;background:radial-gradient(circle at 35% 30%,#ff7a6d,#8a1208 75%);transform:scale(.97);box-shadow:0 0 36px #ff4d3d8c}
+#ptt.rx{box-shadow:0 0 0 6px var(--bg),0 0 34px #c6ff0066}
+#ptt small{display:block;font-size:11px;font-weight:400;letter-spacing:.02em;opacity:.8;margin-top:4px}
+#members{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+#members li{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:13px}
 #members li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--dim)}
 #members li.talk::before{background:var(--red);box-shadow:0 0 6px var(--red)}
 #members li.me{color:var(--acid)}
-#members li em{margin-left:auto;font-style:normal;color:var(--dim);font-size:11px}
-h2{font-size:12px;font-weight:600;color:var(--dim);margin:0 0 6px;text-transform:uppercase;letter-spacing:.06em}
-#log{font-family:var(--mono);font-size:11px;color:var(--dim);max-height:110px;overflow:auto;white-space:pre-wrap}
-footer{font-size:11px;color:var(--dim);text-align:center;padding:6px}
+#members li em{font-style:normal;color:var(--dim);font-size:11px}
 /* finestres */
 #ovl{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
 #ovl.show{display:flex}
@@ -113,18 +118,13 @@ footer{font-size:11px;color:var(--dim);text-align:center;padding:6px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--acid-d);padding:8px 14px;border-radius:6px;display:none;z-index:60;font-size:14px;max-width:90vw}
 #toast.show{display:block}
 /* columna estreta (Split View / Slide Over) */
-@media (max-width:560px){
-  header{flex-wrap:wrap}
-  .menubar{margin-left:0;width:100%}
-  .dd{right:auto;left:0}
-  .mi:last-child .dd{left:auto;right:0}
-}
 @media (max-width:380px){
-  .mt{padding:5px 7px;font-size:13px}
-  .dd2{right:auto;left:16px;top:100%}
-  main{padding:8px;gap:8px}
-  #ptt{width:min(70vw,190px);height:min(70vw,190px)}
+  main{padding:2px 8px 10px}
+  .wrap{gap:9px}
+  #ptt{width:min(56vw,170px);height:min(56vw,170px);font-size:21px}
+  .pttZone{min-height:200px}
 }
+@media (max-height:700px){ .pttZone{min-height:190px} #ptt{width:160px;height:160px} }
 body.joined #setup{display:none}
 </style>
 </head>
@@ -132,50 +132,47 @@ body.joined #setup{display:none}
 <header>
   <div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="brand">guaita<b>Walkie</b></div>
-  <nav class="menubar" role="menubar" id="menubar">
-    <div class="mi"><button class="mt" data-i18n="mChannel">Canal</button>
-      <div class="dd" role="menu">
-        <button data-act="connect" data-i18n="aConnect">Connecta</button>
-        <button data-act="disconnect" data-i18n="aDisconnect">Desconnecta</button>
-        <hr>
-        <button data-act="random" data-i18n="aRandom">Canal aleatori</button>
-        <button data-act="copylink" data-i18n="aCopyLink">Copia l'enllaç del canal</button>
-        <button data-act="copyauto" data-i18n="aCopyAuto">Copia l'enllaç amb connexió automàtica</button>
-      </div>
-    </div>
-    <div class="mi"><button class="mt" data-i18n="mOptions">Opcions</button>
-      <div class="dd" role="menu">
-        <div class="sub"><button class="st" data-i18n="mMode">Mode de parla</button>
-          <div class="dd2">
-            <button data-act="mode-hold" data-i18n="aHold">Mantenir premut</button>
-            <button data-act="mode-toggle" data-i18n="aToggle">Toc per començar / acabar</button>
-          </div>
-        </div>
-        <button data-act="pttkey" data-i18n="aPttKey">Tecla de parla…</button>
-        <button data-act="sounds" data-i18n="aSounds">Sons de walkie</button>
-        <button data-act="wake" data-i18n="aWake">Mantén la pantalla encesa</button>
-        <hr>
-        <button data-act="server" data-i18n="aServer">Servidor de connexió…</button>
-      </div>
-    </div>
-    <div class="mi"><button class="mt" data-i18n="mLang">Idioma</button>
-      <div class="dd" role="menu">
-        <button data-act="lang-ca">Català</button>
-        <button data-act="lang-en">English</button>
-      </div>
-    </div>
-    <div class="mi"><button class="mt" data-i18n="mHelp">Ajuda</button>
-      <div class="dd" role="menu">
-        <button data-act="help" data-i18n="aHelp">Com funciona</button>
-        <button data-act="manual" data-i18n="aManual">Manual d'ús</button>
-        <button data-act="install" data-i18n="aInstall">Instal·la l'app</button>
-        <button data-act="privacy" data-i18n="aPrivacy">Privadesa</button>
-        <button data-act="licenses" data-i18n="aLicenses">Llicències</button>
-        <button data-act="about" data-i18n="aAbout">Quant a guaitaWalkie</button>
-      </div>
-    </div>
-  </nav>
+  <button class="ibtn" id="menuBtn" aria-label="Menú" aria-haspopup="true" aria-expanded="false" data-i18n-aria="menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>
+
+<div id="drawer" aria-hidden="true">
+  <nav class="dpanel" aria-label="Menú" data-i18n-aria="menu">
+    <div class="dhead"><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div><b>GUAITA</b><small>guaitawalkie</small><button class="ibtn" id="menuClose" aria-label="Tanca" data-i18n-aria="close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <section class="grp"><button class="gh" aria-expanded="false" data-i18n="mChannel">Canal</button><div class="gb">
+      <button data-act="connect" data-i18n="aConnect">Connecta</button>
+      <button data-act="disconnect" data-i18n="aDisconnect">Desconnecta</button>
+      <button data-act="random" data-i18n="aRandom">Canal aleatori</button>
+      <button data-act="copylink" data-i18n="aCopyLink">Copia l'enllaç del canal</button>
+      <button data-act="copyauto" data-i18n="aCopyAuto">Copia l'enllaç amb connexió automàtica</button>
+    </div></section>
+    <section class="grp"><button class="gh" aria-expanded="false" data-i18n="mOptions">Opcions</button><div class="gb">
+      <div class="sub" data-i18n="mMode">Mode de parla</div>
+      <button data-act="mode-hold" data-i18n="aHold">Mantenir premut</button>
+      <button data-act="mode-toggle" data-i18n="aToggle">Toc per començar / acabar</button>
+      <hr style="border:0;border-top:1px solid var(--line);margin:6px 14px 6px 28px">
+      <button data-act="pttkey"><span data-i18n="aPttKey">Tecla de parla…</span><span class="kbd" id="keyCap"></span></button>
+      <button data-act="sounds" data-i18n="aSounds">Sons de walkie</button>
+      <button data-act="wake" data-i18n="aWake">Mantén la pantalla encesa</button>
+      <button data-act="server" data-i18n="aServer">Servidor de connexió…</button>
+    </div></section>
+    <section class="grp"><button class="gh" aria-expanded="false" data-i18n="mLang">Idioma</button><div class="gb">
+      <button data-act="lang-ca">Català</button>
+      <button data-act="lang-en">English</button>
+    </div></section>
+    <section class="grp"><button class="gh" aria-expanded="false" data-i18n="hLog">Registre</button><div class="gb">
+      <div id="log"></div>
+    </div></section>
+    <section class="grp"><button class="gh" aria-expanded="false" data-i18n="mHelp">Ajuda</button><div class="gb">
+      <button data-act="help" data-i18n="aHelp">Com funciona</button>
+      <button data-act="manual" data-i18n="aManual">Manual d'ús</button>
+      <button data-act="install" data-i18n="aInstall">Instal·la l'app</button>
+      <button data-act="privacy" data-i18n="aPrivacy">Privadesa</button>
+      <button data-act="licenses" data-i18n="aLicenses">Llicències</button>
+      <button data-act="about" data-i18n="aAbout">Quant a guaitaWalkie</button>
+    </div></section>
+    <div class="dver" id="foot"></div>
+  </nav>
+</div>
 
 <main>
 <div class="wrap">
@@ -190,28 +187,30 @@ body.joined #setup{display:none}
     </div>
   </div>
 
-  <div class="card">
-    <div id="status" data-s="idle"><span class="dot"></span><span id="statusTxt"></span><span id="chanLbl"></span></div>
-  </div>
+
+  <div class="lcdBox"><div id="lcd" data-s="idle" role="status" aria-live="polite">
+    <div class="lcdTop"><span id="lcdState"></span><span id="lcdCount"></span><span id="lcdRole"></span></div>
+    <div class="lcdCh"><span>CH</span><b id="lcdChan">—</b></div>
+    <div id="who"></div>
+  </div></div>
+
+  <div class="vuBox"><svg id="vuSvg" viewBox="0 0 160 100" role="img" aria-label="VU">
+<defs><radialGradient id="vuFace" cx="50%" cy="85%" r="80%"><stop offset="0" stop-color="#fde6b0"/><stop offset=".7" stop-color="#e9c483"/><stop offset="1" stop-color="#b98a45"/></radialGradient></defs>
+<rect width="160" height="100" rx="8" fill="url(#vuFace)"/><line x1="24.8" y1="56.8" x2="31.2" y2="63.2" stroke="#2a1d10" stroke-width="1.6"/><line x1="29.3" y1="52.7" x2="32.6" y2="56.5" stroke="#2a1d10" stroke-width="1"/><line x1="34.2" y1="48.9" x2="37.1" y2="52.9" stroke="#2a1d10" stroke-width="1"/><line x1="39.2" y1="45.5" x2="41.9" y2="49.8" stroke="#2a1d10" stroke-width="1"/><line x1="44.6" y1="42.5" x2="46.9" y2="47.0" stroke="#2a1d10" stroke-width="1"/><line x1="50.2" y1="39.9" x2="53.6" y2="48.3" stroke="#2a1d10" stroke-width="1.6"/><line x1="55.9" y1="37.8" x2="57.4" y2="42.6" stroke="#2a1d10" stroke-width="1"/><line x1="61.8" y1="36.2" x2="63.0" y2="41.0" stroke="#2a1d10" stroke-width="1"/><line x1="67.8" y1="35.0" x2="68.6" y2="39.9" stroke="#2a1d10" stroke-width="1"/><line x1="73.9" y1="34.2" x2="74.3" y2="39.2" stroke="#2a1d10" stroke-width="1"/><line x1="80.0" y1="34.0" x2="80.0" y2="43.0" stroke="#2a1d10" stroke-width="1.6"/><line x1="86.1" y1="34.2" x2="85.7" y2="39.2" stroke="#2a1d10" stroke-width="1"/><line x1="92.2" y1="35.0" x2="91.4" y2="39.9" stroke="#2a1d10" stroke-width="1"/><line x1="98.2" y1="36.2" x2="97.0" y2="41.0" stroke="#2a1d10" stroke-width="1"/><line x1="104.1" y1="37.8" x2="102.6" y2="42.6" stroke="#2a1d10" stroke-width="1"/><line x1="109.8" y1="39.9" x2="106.4" y2="48.3" stroke="#b3261e" stroke-width="1.6"/><line x1="115.4" y1="42.5" x2="113.1" y2="47.0" stroke="#b3261e" stroke-width="1"/><line x1="120.8" y1="45.5" x2="118.1" y2="49.8" stroke="#b3261e" stroke-width="1"/><line x1="125.8" y1="48.9" x2="122.9" y2="52.9" stroke="#b3261e" stroke-width="1"/><line x1="130.7" y1="52.7" x2="127.4" y2="56.5" stroke="#b3261e" stroke-width="1"/><line x1="135.2" y1="56.8" x2="128.8" y2="63.2" stroke="#b3261e" stroke-width="1.6"/><path d="M110.2 39.0A79 79 0 0 1 135.9 56.1" stroke="#b3261e" stroke-width="4" fill="none"/><path d="M34.7 66.7A64 64 0 0 1 125.3 66.7" stroke="#2a1d10" stroke-width=".8" fill="none"/><text x="17.8" y="52.8" font-size="9" font-weight="700" text-anchor="middle" fill="#2a1d10">20</text><text x="46.3" y="33.7" font-size="9" font-weight="700" text-anchor="middle" fill="#2a1d10">7</text><text x="80.0" y="27.0" font-size="9" font-weight="700" text-anchor="middle" fill="#2a1d10">3</text><text x="113.7" y="33.7" font-size="9" font-weight="700" text-anchor="middle" fill="#2a1d10">0</text><text x="142.2" y="52.8" font-size="9" font-weight="700" text-anchor="middle" fill="#b3261e">+3</text>
+<text x="80" y="76" font-size="15" font-weight="800" text-anchor="middle" fill="#2a1d10">VU</text>
+<text id="vuDir" x="138" y="14.5" font-size="6.5" font-weight="700" letter-spacing="1.2" text-anchor="end" fill="#6b4f2a"></text>
+<g id="needle" style="transform:rotate(-46deg);transform-origin:80px 112px"><line x1="80" y1="112" x2="80" y2="30" stroke="#1a120a" stroke-width="1.4" stroke-linecap="round"/></g>
+<path d="M58 100A22 22 0 0 1 102 100Z" fill="#231a12"/>
+<circle id="vuLamp" cx="146" cy="12" r="4" fill="#5a3d22" stroke="#4a3520" stroke-width="1"/>
+</svg></div>
 
   <div class="pttZone">
-    <div id="who"></div>
-    <button id="ptt" disabled><span data-i18n="ptt">PARLA</span><small id="pttHint"></small></button>
-    <div id="vu"></div>
+    <button id="ptt" disabled><span id="pttLbl">PARLA</span><small id="pttHint"></small></button>
   </div>
 
-  <div class="card">
-    <h2 data-i18n="hMembers">Al canal</h2>
-    <ul id="members"></ul>
-  </div>
-
-  <div class="card">
-    <h2 data-i18n="hLog">Registre</h2>
-    <div id="log"></div>
-  </div>
+  <ul id="members" aria-label="Al canal" data-i18n-aria="hMembers"></ul>
 </div>
 </main>
-<footer id="foot"></footer>
 
 <div id="ovl"><div class="win"><h3 id="wTitle"></h3><div class="bd" id="wBody"></div><div class="ft" id="wFoot"></div></div></div>
 <div id="toast"></div>
@@ -228,9 +227,9 @@ body.joined #setup{display:none}
 </script>
 <script>
 "use strict";
-/* guaitaWalkie 0.2.0 — SPDX-License-Identifier: AGPL-3.0-only — © 2026 SBS BiM Consulting, Jordi Subirós */
+/* guaitaWalkie 0.3.0 — SPDX-License-Identifier: AGPL-3.0-only — © 2026 SBS BiM Consulting, Jordi Subirós */
 const GW = (() => {
-  const VERSION = "0.2.0";
+  const VERSION = "0.3.0";
   const PREFIX = "guaitawalkie-";
   const STORE = "guaitaWalkie.v1";
   const $ = (id) => document.getElementById(id);
@@ -250,7 +249,7 @@ const GW = (() => {
       instIOS:"<p><b>iPhone / iPad (Safari):</b> toca <b>Comparteix</b> (el quadrat amb la fletxa) ▸ <b>Afegeix a la pantalla d'inici</b> ▸ <b>Afegeix</b>.</p>",
       instOther:"<p><b>Android (Chrome):</b> menú ⋮ ▸ <b>Instal·la l'app</b>.</p><p><b>Ordinador (Chrome / Edge):</b> icona d'instal·lar a la barra d'adreces.</p>",
       instNote:"<p>Cal obrir-la per <b>https</b>. Un cop instal·lada s'obre a pantalla completa; per parlar cal connexió a internet.</p>", aPrivacy:"Privadesa", aLicenses:"Llicències", aAbout:"Quant a guaitaWalkie",
-      lAlias:"Àlies", lChannel:"Canal", ptt:"PARLA", hMembers:"Al canal", hLog:"Registre",
+      lAlias:"Àlies", lChannel:"Canal", ptt:"PARLA", pttTx:"EN LÍNIA", menu:"Menú", nMembers:"{n} al canal", vuTx:"TX · PARLES", vuRx:"RX · REPS", hMembers:"Al canal", hLog:"Registre",
       hintHold:"mantén premut", hintToggle:"toca per començar / acabar",
       sIdle:"Desconnectat", sConnecting:"Connectant…", sConnected:"Connectat", sReconnecting:"Reconnectant…", sError:"Error",
       host:"amfitrió", me:"tu", anon:"Anònim",
@@ -266,7 +265,7 @@ const GW = (() => {
       srvTitle:"Servidor de connexió", srvHost:"Servidor (buit = servidor públic de PeerJS)", srvPort:"Port", srvPath:"Camí", srvSecure:"Connexió segura (wss)",
       srvNote:"Canviar-lo només afecta les connexions noves. Tots els telèfons d'un canal han de fer servir el mateix servidor.",
       helpTitle:"Com funciona",
-      helpBody:"<p>1. Escriu un àlies i un canal (o genera'n un d'aleatori) i prem <b>Connecta</b>. Accepta el permís del micròfon.</p><p>2. Comparteix el canal amb <b>Canal ▸ Copia l'enllaç</b>. Qui obri l'enllaç entra al mateix canal.</p><p>3. Mantén premut <b>PARLA</b> (o la tecla de parla, per defecte la barra d'espai) per parlar. En deixar-lo, els altres senten el so de final.</p><p>Limitacions: amb la pantalla bloquejada o l'app en segon pla, el navegador atura el micròfon i la recepció. Al iPad funciona en Split View mentre la finestra sigui visible. Pensat per a grups petits (fins a 6–8 persones).</p><p>Botó d'Acció de l'iPhone: copia l'enllaç amb connexió automàtica i crea una drecera «Obrir URL» amb aquest enllaç; assigna-la al botó a Configuració ▸ Botó d'Acció.</p>",
+      helpBody:"<p>1. Escriu un àlies i un canal (o genera'n un d'aleatori) i prem <b>Connecta</b>. Accepta el permís del micròfon.</p><p>2. Comparteix el canal amb <b>☰ ▸ Canal ▸ Copia l'enllaç del canal</b>. Qui obri l'enllaç entra al mateix canal.</p><p>3. Mantén premut <b>PARLA</b> (o la tecla de parla, per defecte la barra d'espai) per parlar. En deixar-lo, els altres senten el so de final.</p><p>Limitacions: amb la pantalla bloquejada o l'app en segon pla, el navegador atura el micròfon i la recepció. Al iPad funciona en Split View mentre la finestra sigui visible. Pensat per a grups petits (fins a 6–8 persones).</p><p>Botó d'Acció de l'iPhone: copia l'enllaç amb connexió automàtica i crea una drecera «Obrir URL» amb aquest enllaç; assigna-la al botó a Configuració ▸ Botó d'Acció.</p>",
       privTitle:"Privadesa",
       privBody:"<p>La veu va directament entre els dispositius (WebRTC), xifrada de punta a punta (DTLS-SRTP). No es grava ni es desa enlloc.</p><p>Per trobar-se, els dispositius fan servir el servidor públic de PeerJS (0.peerjs.com), que veu els identificadors de connexió i les adreces IP, però no l'àudio. Si una xarxa no permet la connexió directa, l'àudio xifrat pot passar per un servidor de relleu (TURN) de PeerJS o pel STUN de Google, que no el poden desxifrar.</p><p>Qualsevol persona que conegui el nom del canal hi pot entrar: fes servir canals aleatoris.</p><p>Les preferències (àlies, canal, opcions) es desen només en aquest navegador.</p>",
       licTitle:"Llicències",
@@ -287,7 +286,7 @@ const GW = (() => {
       instIOS:"<p><b>iPhone / iPad (Safari):</b> tap <b>Share</b> (the square with an arrow) ▸ <b>Add to Home Screen</b> ▸ <b>Add</b>.</p>",
       instOther:"<p><b>Android (Chrome):</b> menu ⋮ ▸ <b>Install app</b>.</p><p><b>Computer (Chrome / Edge):</b> install icon in the address bar.</p>",
       instNote:"<p>It must be opened over <b>https</b>. Once installed it opens full screen; talking needs an internet connection.</p>", aPrivacy:"Privacy", aLicenses:"Licences", aAbout:"About guaitaWalkie",
-      lAlias:"Alias", lChannel:"Channel", ptt:"TALK", hMembers:"On channel", hLog:"Log",
+      lAlias:"Alias", lChannel:"Channel", ptt:"TALK", pttTx:"ON AIR", menu:"Menu", nMembers:"{n} on channel", vuTx:"TX · SENDING", vuRx:"RX · RECEIVING", hMembers:"On channel", hLog:"Log",
       hintHold:"press and hold", hintToggle:"tap to start / stop",
       sIdle:"Disconnected", sConnecting:"Connecting…", sConnected:"Connected", sReconnecting:"Reconnecting…", sError:"Error",
       host:"host", me:"you", anon:"Anonymous",
@@ -303,7 +302,7 @@ const GW = (() => {
       srvTitle:"Connection server", srvHost:"Server (empty = PeerJS public server)", srvPort:"Port", srvPath:"Path", srvSecure:"Secure connection (wss)",
       srvNote:"Changes only affect new connections. All phones on a channel must use the same server.",
       helpTitle:"How it works",
-      helpBody:"<p>1. Type an alias and a channel (or generate a random one) and press <b>Connect</b>. Allow the microphone.</p><p>2. Share the channel with <b>Channel ▸ Copy channel link</b>. Whoever opens the link joins the same channel.</p><p>3. Hold <b>TALK</b> (or the talk key, space bar by default) to speak. When you release it, the others hear the end tone.</p><p>Limitations: with the screen locked or the app in the background, the browser stops the microphone and reception. On iPad it works in Split View while the window is visible. Designed for small groups (up to 6–8 people).</p><p>iPhone Action button: copy the auto-connect link and create an «Open URL» shortcut with it; assign it in Settings ▸ Action Button.</p>",
+      helpBody:"<p>1. Type an alias and a channel (or generate a random one) and press <b>Connect</b>. Allow the microphone.</p><p>2. Share the channel with <b>☰ ▸ Channel ▸ Copy channel link</b>. Whoever opens the link joins the same channel.</p><p>3. Hold <b>TALK</b> (or the talk key, space bar by default) to speak. When you release it, the others hear the end tone.</p><p>Limitations: with the screen locked or the app in the background, the browser stops the microphone and reception. On iPad it works in Split View while the window is visible. Designed for small groups (up to 6–8 people).</p><p>iPhone Action button: copy the auto-connect link and create an «Open URL» shortcut with it; assign it in Settings ▸ Action Button.</p>",
       privTitle:"Privacy",
       privBody:"<p>Voice travels directly between devices (WebRTC), end-to-end encrypted (DTLS-SRTP). Nothing is recorded or stored.</p><p>To find each other, devices use the PeerJS public server (0.peerjs.com), which sees connection IDs and IP addresses but not the audio. If a network blocks direct connections, the encrypted audio may go through a PeerJS relay (TURN) or Google's STUN, which cannot decrypt it.</p><p>Anyone who knows the channel name can join: use random channels.</p><p>Preferences (alias, channel, options) are stored only in this browser.</p>",
       licTitle:"Licences",
@@ -406,9 +405,11 @@ const GW = (() => {
   function setStatus(key, arg){
     st.statusKey = key; st.statusArg = arg || "";
     const map = { sIdle:"idle", sConnecting:"connecting", sConnected:"connected", sReconnecting:"reconnecting", sError:"error" };
-    $("status").dataset.s = map[key] || "idle";
-    $("statusTxt").textContent = t(key) + (arg ? " — " + arg : "");
-    $("chanLbl").textContent = st.active ? "#" + st.channel : "";
+    $("lcd").dataset.s = map[key] || "idle";
+    $("lcdState").textContent = "● " + t(key);
+    $("lcdState").title = arg || "";
+    if (arg && key === "sError") $("who").textContent = arg;
+    $("lcdChan").textContent = st.active ? st.channel : (sanitizeChannel($("channel").value) || "—");
     document.body.classList.toggle("joined", st.active);
     $("ptt").disabled = !(key === "sConnected" && st.stream);
     refreshMenu();
@@ -416,10 +417,13 @@ const GW = (() => {
   function applyLang(){
     document.documentElement.lang = opts.lang;
     document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+    $("keyCap").textContent = keyLabel(opts.pttKey);
     $("alias").placeholder = t("anon");
     $("channel").placeholder = "abc-123-xyz";
     $("pttHint").textContent = t(opts.mode === "hold" ? "hintHold" : "hintToggle") + " · " + keyLabel(opts.pttKey);
-    $("foot").textContent = "guaitaWalkie " + VERSION + " · AGPL-3.0-only · © 2026 SBS BiM Consulting, Jordi Subirós";
+    $("foot").textContent = "guaitaWalkie " + VERSION + " · AGPL-3.0-only\n© 2026 SBS BiM Consulting, Jordi Subirós";
+    $("foot").style.whiteSpace = "pre-line";
     setStatus(st.statusKey, st.statusArg);
     renderMembers(); renderWho();
   }
@@ -452,6 +456,8 @@ const GW = (() => {
       if (tags.length){ const em = document.createElement("em"); em.textContent = tags.join(" · "); li.appendChild(em); }
       ul.appendChild(li);
     }
+    $("lcdCount").textContent = st.active && st.members.size ? t("nMembers", { n:st.members.size }) : "";
+    $("lcdRole").textContent = st.role === "host" ? t("host") : "";
   }
   function renderWho(){
     const el = $("who"), b = $("ptt");
@@ -462,7 +468,13 @@ const GW = (() => {
     if (st.tx && others.length) el.textContent = t("busy", { a:others.join(", ") });
     else if (st.tx) el.textContent = t("txNow");
     else if (others.length) el.textContent = t("talking", { a:others.join(", ") });
-    else el.textContent = "";
+    else if (st.statusKey !== "sError") el.textContent = "";
+    $("pttLbl").textContent = t(st.tx ? "pttTx" : "ptt");
+    const dir = st.tx ? "tx" : (others.length ? "rx" : "");
+    const lbl = $("vuDir"), lamp = $("vuLamp");
+    lbl.textContent = dir ? t(dir === "tx" ? "vuTx" : "vuRx") : "";
+    lbl.setAttribute("fill", dir === "tx" ? "#b3261e" : "#2f6e12");
+    lamp.setAttribute("fill", dir === "tx" ? "#ff3b2e" : dir === "rx" ? "#3fae1f" : "#5a3d22");
   }
 
   /* ---------- finestres ---------- */
@@ -564,19 +576,17 @@ const GW = (() => {
     let p = 0; for (let i = 0; i < a.length; i++){ const v = Math.abs(a[i] - 128); if (v > p) p = v; }
     return p / 128;
   }
-  const VU_N = 20;
-  function buildVu(){
-    const vu = $("vu"); vu.textContent = "";
-    for (let i = 0; i < VU_N; i++){ const s = document.createElement("i"); if (i >= 14) s.className = i >= 17 ? "h" : "m"; vu.appendChild(s); }
-  }
-  let vuPeak = 0;
+  /* VU analògic: agulla de -46° (repòs) a +46° (fons d'escala), amb inèrcia */
+  const VU_MIN = -46, VU_MAX = 46;
+  let vuPos = 0;
+  function vuAngle(level){ return VU_MIN + Math.min(1, Math.max(0, level) * 1.6) * (VU_MAX - VU_MIN); }
+  function setNeedle(deg){ const n = $("needle"); if (n) n.style.transform = "rotate(" + deg.toFixed(1) + "deg)"; }
   function vuLoop(){
     let lv = st.tx ? levelOf(st.localAn) : 0;
-    for (const an of st.remoteAn.values()) lv = Math.max(lv, levelOf(an));
-    vuPeak = Math.max(lv, vuPeak * 0.88);
-    const n = Math.round(Math.min(1, vuPeak * 1.6) * VU_N), segs = $("vu").children;
-    for (let i = 0; i < segs.length; i++) segs[i].classList.toggle("l", i < n);
-    if (st.active) requestAnimationFrame(vuLoop); else for (const s of segs) s.classList.remove("l");
+    if (!st.tx) for (const an of st.remoteAn.values()) lv = Math.max(lv, levelOf(an));
+    vuPos += (lv - vuPos) * (lv > vuPos ? 0.35 : 0.08);
+    setNeedle(vuAngle(vuPos));
+    if (st.active) requestAnimationFrame(vuLoop); else { vuPos = 0; setNeedle(VU_MIN); }
   }
   function playRemote(id, stream){
     dropAudio(id);
@@ -825,7 +835,7 @@ const GW = (() => {
     connect, disconnect, copylink:() => copyLink(false), copyauto:() => copyLink(true), pttkey:keyWin,
     manual:() => { location.href = "HLP%20guaitaWalkie-ajuda.html"; },
     install:() => openWin(t("instTitle"), t("instIOS") + t("instOther") + t("instNote")),
-    random:() => { if (!st.active) $("channel").value = randomChannel(); },
+    random:() => { if (!st.active){ $("channel").value = randomChannel(); $("lcdChan").textContent = $("channel").value; } },
     "mode-hold":() => { setTx(false); opts.mode = "hold"; save(); applyLang(); },
     "mode-toggle":() => { setTx(false); opts.mode = "toggle"; save(); applyLang(); },
     sounds:() => { opts.sounds = !opts.sounds; save(); refreshMenu(); },
@@ -839,27 +849,33 @@ const GW = (() => {
     about:() => openWin(t("aboutTitle"), t("aboutBody", { v:VERSION }))
   };
 
-  /* ---------- menú en cascada ---------- */
-  function closeMenus(){ document.querySelectorAll(".mi.open,.sub.open").forEach((e) => e.classList.remove("open")); }
+  /* ---------- menú hamburguesa ---------- */
+  function openDrawer(){
+    const d = $("drawer"); d.classList.add("show"); d.setAttribute("aria-hidden", "false");
+    $("menuBtn").setAttribute("aria-expanded", "true");
+    const first = d.querySelector(".grp.open .gb button:not(:disabled)") || d.querySelector(".gh"); if (first) first.focus();
+  }
+  function closeMenus(){
+    const d = $("drawer"); if (!d.classList.contains("show")) return;
+    d.classList.remove("show"); d.setAttribute("aria-hidden", "true");
+    $("menuBtn").setAttribute("aria-expanded", "false");
+  }
   function wireMenu(){
-    const bar = $("menubar");
-    bar.addEventListener("click", (ev) => {
-      const mt = ev.target.closest(".mt"), st2 = ev.target.closest(".st"), act = ev.target.closest("[data-act]");
-      if (mt){ const mi = mt.parentElement, was = mi.classList.contains("open"); closeMenus(); if (!was) mi.classList.add("open"); ev.stopPropagation(); return; }
-      if (st2){ st2.parentElement.classList.toggle("open"); ev.stopPropagation(); return; }
+    const d = $("drawer");
+    $("menuBtn").addEventListener("click", (ev) => { ev.stopPropagation(); openDrawer(); });
+    $("menuClose").addEventListener("click", closeMenus);
+    d.addEventListener("click", (ev) => {
+      if (ev.target === d){ closeMenus(); return; }
+      const gh = ev.target.closest(".gh");
+      if (gh){
+        const g = gh.parentElement, open = !g.classList.contains("open");
+        d.querySelectorAll(".grp.open").forEach((x) => { x.classList.remove("open"); x.querySelector(".gh").setAttribute("aria-expanded", "false"); });
+        if (open){ g.classList.add("open"); gh.setAttribute("aria-expanded", "true"); }
+        return;
+      }
+      const act = ev.target.closest("[data-act]");
       if (act && !act.disabled){ closeMenus(); run(act.dataset.act); }
     });
-    bar.addEventListener("mouseover", (ev) => {
-      const mt = ev.target.closest(".mt");
-      if (mt && bar.querySelector(".mi.open") && !mt.parentElement.classList.contains("open")){ closeMenus(); mt.parentElement.classList.add("open"); }
-      const sb = ev.target.closest(".sub");
-      if (sb) sb.classList.add("open");
-    });
-    bar.addEventListener("mouseout", (ev) => {
-      const sb = ev.target.closest(".sub");
-      if (sb && !sb.contains(ev.relatedTarget)) sb.classList.remove("open");
-    });
-    document.addEventListener("click", (ev) => { if (!ev.target.closest("#menubar")) closeMenus(); });
     document.addEventListener("keydown", (ev) => { if (ev.key === "Escape"){ closeMenus(); closeWin(); } });
   }
   function run(a){ const f = ACTIONS[a]; if (f) f(); }
@@ -905,8 +921,9 @@ const GW = (() => {
     $("channel").value = qc || opts.channel || randomChannel();
     $("ovl").addEventListener("click", (ev) => { if (ev.target.id === "ovl") closeWin(); });
     document.querySelectorAll("#setup [data-act]").forEach((b) => b.addEventListener("click", () => run(b.dataset.act)));
+    $("channel").addEventListener("input", () => { if (!st.active) $("lcdChan").textContent = sanitizeChannel($("channel").value) || "—"; });
     $("channel").addEventListener("keydown", (ev) => { if (ev.key === "Enter") connect(); });
-    wireMenu(); wirePtt(); buildVu();
+    wireMenu(); wirePtt(); setNeedle(VU_MIN);
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible"){ if (st.active) wake(true); ensureCtx(); }
       else { setTx(false); if (st.active) log(t("logBg")); }
