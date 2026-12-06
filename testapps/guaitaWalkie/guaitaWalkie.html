@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  guaitaWalkie 0.3.1 — walkie-talkie web (prémer per parlar) sobre WebRTC
+  guaitaWalkie 0.4.0 — walkie-talkie web (prémer per parlar) sobre WebRTC
   Copyright (C) 2026 SBS BiM Consulting, Jordi Subirós
   SPDX-License-Identifier: AGPL-3.0-only
 
@@ -127,6 +127,72 @@ input[type=text]:focus{outline:none;border-color:var(--acid)}
 }
 @media (max-height:700px){ .card{padding:9px} input[type=text]{padding:8px} .btn{min-height:40px;padding:8px 12px} #ptt small{display:none} }
 body.joined #setup{display:none}
+/* ===== Aspectes (skins) ===== */
+body{--shell:#FF2ECC;--ink:#0b0d0a;--frame:#15180f;--lcdBg:#c5d39b;--lcdInk:#1d2414;--lcdGlow:inset 0 2px 6px #0006;--dot:#0b0d0a;--pillBg:#0b0d0a;--pillFg:var(--shell);--keyBg:linear-gradient(#4a5045,#33382f);--keyInk:#e3e8d8;--vuBezel:#000}
+body[data-skin=llima]{--shell:#C6FF00}
+body[data-skin=cian]{--shell:#00E5FF}
+body[data-skin=magenta]{--shell:#FF2ECC}
+body[data-skin=groc]{--shell:#FFE500}
+body[data-skin=caixeti]{--shell:#1c2116;--ink:#C6FF00;--frame:#0a0c08;--lcdBg:#0e1409;--lcdInk:#C6FF00;--lcdGlow:inset 0 0 18px #c6ff0026;--dot:#000;--pillBg:#C6FF00;--pillFg:#0b0d0a;--keyBg:linear-gradient(#2a3121,#1b2016);--keyInk:#C6FF00}
+body[data-skin=taronja]{--shell:#FF7A1A}
+body[data-skin=militar]{--shell:#5d6638;--ink:#e9e4c8;--frame:#23261a;--lcdBg:#e0a43a;--lcdInk:#2b1a05;--dot:#2a2e19;--pillBg:#23261a;--pillFg:#e0a43a}
+body[data-skin=pro]{--shell:#222524;--ink:#cfd4cf;--frame:#0d0e0e;--lcdBg:#f0a020;--lcdInk:#2b1800;--lcdGlow:inset 0 0 16px #ffb13066;--dot:#0d0e0e;--pillBg:#f0a020;--pillFg:#1a1000;--keyBg:linear-gradient(#3a3d3b,#272a28);--keyInk:#e7ebe7}
+body[data-skin=retro]{--shell:#e9dfc6;--ink:#4a3420;--frame:#5a4530;--lcdBg:#9fb08a;--lcdInk:#18200f;--dot:#7a6448;--pillBg:#a3341f;--pillFg:#f6eedb;--keyBg:linear-gradient(#8a6e50,#6c5238);--keyInk:#f6eedb;--vuBezel:#5a4530}
+body[data-skin=neo]{--shell:#0d0f1a;--ink:#00E5FF;--frame:#05060c;--lcdBg:#061a2a;--lcdInk:#00E5FF;--lcdGlow:inset 0 0 22px #00e5ff40;--dot:#000;--pillBg:#FF2ECC;--pillFg:#0d0f1a;--keyBg:linear-gradient(#1a1d33,#11132a);--keyInk:#00E5FF}
+body[data-skin=contrast]{--shell:#ffffff;--ink:#000;--frame:#000;--lcdBg:#000;--lcdInk:#fff;--lcdGlow:none;--dot:#000;--pillBg:#000;--pillFg:#fff;--keyBg:#000;--keyInk:#fff}
+.antenna,.sideBtn,.shTop,.softkeys,#lcdList,#lcdListHead,#lcdFoot,#lcdEdit{display:none}
+body[data-layout=a] .shell{display:contents}
+/* ===== Disseny walkie (B i C) ===== */
+body[data-layout=w] header{display:none}
+body[data-layout=w] main{padding:0}
+body[data-layout=w] .wrap{position:relative;padding:max(42px,6dvh) 24px 10px;gap:0}
+body[data-layout=w] .antenna{display:block;position:absolute;right:30%;top:2px;width:40px;height:calc(max(42px,6dvh) + 40px);border-radius:20px 20px 6px 6px;background:repeating-linear-gradient(#22261f 0 9px,#141711 9px 11px);box-shadow:inset -4px 0 6px #0008,inset 3px 0 4px #ffffff10}
+body[data-layout=w] .shell{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:min(10px,1.3dvh);background:var(--shell);color:var(--ink);border:10px solid var(--frame);border-radius:44px;padding:12px 12px 14px;box-shadow:0 16px 36px #000c,inset 0 2px 0 #ffffff40}
+body[data-layout=w] .shell>*{flex:none}
+body[data-layout=w] .sideBtn{display:block;position:absolute;width:13px;border:0;border-radius:6px;padding:0;background:linear-gradient(90deg,#2b2f27,#3b4036)}
+body[data-layout=w] #sidePtt{left:-25px;top:30%;height:min(120px,16dvh);cursor:pointer;touch-action:none}
+body[data-layout=w] #sidePtt.tx{background:#ff4d3d}
+body[data-layout=w] .side2{left:-24px;top:18%;height:44px}
+body[data-layout=w] .side3{right:-24px;top:24%;height:64px}
+body[data-layout=w] .shTop{display:flex;align-items:center;gap:8px;padding:0 6px;font-size:13px;font-weight:700;letter-spacing:.22em}
+body[data-layout=w] .shTop .logo i{width:7px;height:7px;background:var(--ink)}
+body[data-layout=w] .shTop .logo{grid-template-columns:7px 7px}
+body[data-layout=w] .shTop .logo i:nth-child(4){opacity:.45}
+body[data-layout=w] .shTop small{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.08em}
+body[data-layout=w] #setup,body[data-layout=w] #members{display:none!important}
+body[data-layout=w] .lcdBox{background:var(--frame);border:0;border-radius:18px;padding:8px;position:relative}
+body[data-layout=w] #lcd{height:var(--lcdH,150px);box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:var(--lcdBg);color:var(--lcdInk);box-shadow:var(--lcdGlow)}
+body[data-layout=w] #lcdFoot{display:flex;justify-content:space-between;gap:6px;margin-top:auto;font-size:11px;font-weight:600;border-top:1px dashed currentColor;padding-top:3px;opacity:.85;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+body[data-layout=w][data-scr=list] #lcd>.lcdTop,body[data-layout=w][data-scr=list] .lcdCh,body[data-layout=w][data-scr=list] #who{display:none}
+body[data-layout=w][data-scr=list] #lcdListHead{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.08em;margin-bottom:3px;text-transform:uppercase}
+body[data-layout=w][data-scr=list] #lcdList{display:block;list-style:none;margin:0;padding:0}
+#lcdList li{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;line-height:22px;padding:0 6px;border-radius:4px;white-space:nowrap;cursor:pointer}
+#lcdList li span:first-child{overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+#lcdList li span:last-child{flex:none}
+#lcdList li.sel{background:var(--lcdInk);color:var(--lcdBg)}
+body[data-layout=w] #lcdEdit.show{display:flex;position:absolute;inset:8px;border-radius:10px;background:var(--lcdBg);color:var(--lcdInk);flex-direction:column;justify-content:center;gap:6px;padding:10px 12px;font-family:var(--mono)}
+#lcdEdit label{color:inherit;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;min-width:0}
+#lcdEdit input{background:var(--lcdInk);color:var(--lcdBg);border:0;border-radius:6px;padding:8px;font:600 18px var(--mono);outline:none}
+#lcdEdit small{font-size:11px;font-weight:600;opacity:.8}
+body[data-layout=w] .softkeys{display:flex;gap:8px}
+.softkeys button{flex:1;height:44px;border-radius:12px;border:0;background:var(--keyBg);color:var(--keyInk);box-shadow:inset 0 1px 0 #ffffff26,0 2px 0 #0008;font:600 13px var(--mono);letter-spacing:.06em;cursor:pointer}
+.softkeys button:active{transform:translateY(1px);box-shadow:inset 0 1px 0 #ffffff26}
+body[data-layout=w] .vuBox{width:min(100%,calc(24dvh * 1.6 + 14px));padding:7px;background:var(--vuBezel);box-shadow:inset 0 0 0 1px #ffffff14,0 4px 10px #0006}
+body[data-layout=w] .pttZone{flex:1 1 auto!important;min-height:90px;padding:0;border:0;background:none}
+body[data-layout=w] #ptt{width:100%;height:100%;border:0;border-radius:26px;background-color:var(--shell);background-image:radial-gradient(circle,var(--dot) 3.3px,transparent 3.8px);background-size:15px 15px;background-position:center;box-shadow:inset 0 3px 10px #0005;transform:none;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px}
+body[data-layout=w] #ptt:disabled,body[data-layout=w]:not(.joined) #ptt{opacity:1;width:100%;height:100%;font-size:inherit;box-shadow:inset 0 3px 10px #0005}
+body[data-layout=w]:not(.joined) #ptt #pttLbl{font-size:14px}
+body[data-layout=w] .lcdTop{white-space:nowrap;overflow:hidden}
+body[data-layout=w] .lcdTop span{overflow:hidden;text-overflow:ellipsis}
+body[data-layout=w] #ptt:disabled #pttLbl{opacity:.6}
+body[data-layout=w] #ptt.tx{background-color:#ff4d3d;box-shadow:inset 0 3px 10px #0007,0 0 30px #ff4d3d88}
+body[data-layout=w] #pttLbl{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:99px;background:var(--pillBg);color:var(--pillFg);font-size:16px;letter-spacing:.14em}
+body[data-layout=w] #ptt.tx #pttLbl{background:#0b0d0a;color:#ff6b5d}
+body[data-layout=w] #ptt small{display:none}
+body[data-layout=w] .keycap{font-size:16px}
+@media (max-height:700px){ body[data-layout=w]{--lcdH:128px} body[data-layout=w] .softkeys button{height:38px} body[data-layout=w] .vuBox{width:min(100%,calc(20dvh * 1.6 + 14px))} }
+@media (max-width:380px){ body[data-layout=w] .lcdTop{font-size:10px;letter-spacing:.04em} body[data-layout=w] #lcdRole{display:none} body[data-layout=w] .wrap{padding-left:20px;padding-right:20px} body[data-layout=w] .shell{border-width:8px;border-radius:36px;padding:10px} }
+
 /* abans de connectar el formulari ocupa lloc: el VU i el botó s'encongeixen */
 body:not(.joined) .vuBox{width:min(100%,calc(17dvh * 1.6 + 18px))}
 body:not(.joined) #ptt{width:min(40vw,150px,17dvh);height:min(40vw,150px,17dvh);font-size:19px}
@@ -161,6 +227,7 @@ body:not(.joined) .pttZone{min-height:0}
       <button data-act="wake" data-i18n="aWake">Mantén la pantalla encesa</button>
       <button data-act="server" data-i18n="aServer">Servidor de connexió…</button>
     </div></section>
+    <section class="grp"><button class="gh" aria-expanded="false" data-i18n="lAspect">Aspecte</button><div class="gb" id="skinMenu"></div></section>
     <section class="grp"><button class="gh" aria-expanded="false" data-i18n="mLang">Idioma</button><div class="gb">
       <button data-act="lang-ca">Català</button>
       <button data-act="lang-en">English</button>
@@ -182,6 +249,11 @@ body:not(.joined) .pttZone{min-height:0}
 
 <main>
 <div class="wrap">
+  <div class="antenna" aria-hidden="true"></div>
+  <div class="shell">
+  <button class="sideBtn" id="sidePtt" aria-label="Parla" data-i18n-aria="sidePtt"></button>
+  <i class="sideBtn side2" aria-hidden="true"></i><i class="sideBtn side3" aria-hidden="true"></i>
+  <div class="shTop"><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>GUAITA<small>WALKIE</small></div>
   <div class="card" id="setup">
     <div class="row">
       <label><span data-i18n="lAlias">Àlies</span><input type="text" id="alias" maxlength="24" autocomplete="off"></label>
@@ -198,7 +270,19 @@ body:not(.joined) .pttZone{min-height:0}
     <div class="lcdTop"><span id="lcdState"></span><span id="lcdCount"></span><span id="lcdRole"></span></div>
     <div class="lcdCh"><span>CH</span><b id="lcdChan">—</b></div>
     <div id="who"></div>
-  </div></div>
+    <div id="lcdListHead"><span id="lcdListTitle"></span><span id="lcdListPos"></span></div>
+    <ul id="lcdList"></ul>
+    <div id="lcdFoot"><span id="footAlias"></span><span id="footMode"></span><span id="footKey"></span></div>
+  </div>
+  <form id="lcdEdit" autocomplete="off"><label for="lcdInput" id="lcdEditLbl"></label><input type="text" id="lcdInput" maxlength="32" autocapitalize="off" spellcheck="false"><small id="lcdEditHint"></small></form>
+  </div>
+
+  <div class="softkeys">
+    <button data-sk="menu" data-i18n-aria="skMenu" aria-label="Menú">MENU</button>
+    <button data-sk="up" data-i18n-aria="skUp" aria-label="Amunt">▲</button>
+    <button data-sk="down" data-i18n-aria="skDown" aria-label="Avall">▼</button>
+    <button data-sk="ok" data-i18n-aria="skOk" aria-label="D'acord">OK</button>
+  </div>
 
   <div class="vuBox"><svg id="vuSvg" viewBox="0 0 160 100" role="img" aria-label="VU">
 <defs><radialGradient id="vuFace" cx="50%" cy="85%" r="80%"><stop offset="0" stop-color="#fde6b0"/><stop offset=".7" stop-color="#e9c483"/><stop offset="1" stop-color="#b98a45"/></radialGradient></defs>
@@ -215,6 +299,7 @@ body:not(.joined) .pttZone{min-height:0}
   </div>
 
   <ul id="members" aria-label="Al canal" data-i18n-aria="hMembers"></ul>
+  </div>
 </div>
 </main>
 
@@ -233,11 +318,19 @@ body:not(.joined) .pttZone{min-height:0}
 </script>
 <script>
 "use strict";
-/* guaitaWalkie 0.3.1 — SPDX-License-Identifier: AGPL-3.0-only — © 2026 SBS BiM Consulting, Jordi Subirós */
+/* guaitaWalkie 0.4.0 — SPDX-License-Identifier: AGPL-3.0-only — © 2026 SBS BiM Consulting, Jordi Subirós */
 const GW = (() => {
-  const VERSION = "0.3.1";
+  const VERSION = "0.4.0";
   const PREFIX = "guaitawalkie-";
   const STORE = "guaitaWalkie.v1";
+  /* aspectes: A = pantalla app (v0.3); B i C = disseny walkie */
+  const SKINS = {
+    a:{ g:"A", ca:"Pantalla app", en:"App screen" },
+    llima:{ g:"B", ca:"Llima", en:"Lime" }, cian:{ g:"B", ca:"Cian", en:"Cyan" }, magenta:{ g:"B", ca:"Magenta", en:"Magenta" }, groc:{ g:"B", ca:"Groc", en:"Yellow" },
+    caixeti:{ g:"C", ca:"Caixetí fosc", en:"Caixetí dark" }, taronja:{ g:"C", ca:"Muntanya", en:"Mountain" }, militar:{ g:"C", ca:"Militar", en:"Military" },
+    pro:{ g:"C", ca:"Professional", en:"Professional" }, retro:{ g:"C", ca:"Retro 80", en:"Retro 80" }, neo:{ g:"C", ca:"Neó", en:"Neon" }, contrast:{ g:"C", ca:"Contrast", en:"Contrast" }
+  };
+  const SKIN_KEYS = Object.keys(SKINS);
   const $ = (id) => document.getElementById(id);
 
   /* ---------- textos ---------- */
@@ -255,7 +348,10 @@ const GW = (() => {
       instIOS:"<p><b>iPhone / iPad (Safari):</b> toca <b>Comparteix</b> (el quadrat amb la fletxa) ▸ <b>Afegeix a la pantalla d'inici</b> ▸ <b>Afegeix</b>.</p>",
       instOther:"<p><b>Android (Chrome):</b> menú ⋮ ▸ <b>Instal·la l'app</b>.</p><p><b>Ordinador (Chrome / Edge):</b> icona d'instal·lar a la barra d'adreces.</p>",
       instNote:"<p>Cal obrir-la per <b>https</b>. Un cop instal·lada s'obre a pantalla completa; per parlar cal connexió a internet.</p>", aPrivacy:"Privadesa", aLicenses:"Llicències", aAbout:"Quant a guaitaWalkie",
-      lAlias:"Àlies", lChannel:"Canal", ptt:"PARLA", pttTx:"EN LÍNIA", menu:"Menú", nMembers:"{n} al canal", vuTx:"TX · PARLES", vuRx:"RX · REPS", hMembers:"Al canal", hLog:"Registre",
+      lAlias:"Àlies", lChannel:"Canal", ptt:"PARLA", pttTx:"EN LÍNIA", pttW:"PREM PER PARLAR", pttOff:"CONNECTA PRIMER",
+      lAspect:"Aspecte", lMode:"Mode", lKey:"Tecla", lSounds:"Sons", lScreen:"Pantalla", vOn:"sí", vOff:"no", vHold:"premut", vToggle:"toc", vWakeOn:"encesa", vWakeOff:"auto",
+      sidePtt:"Parla (botó lateral)", skMenu:"Menú", skUp:"Amunt", skDown:"Avall", skOk:"D'acord", lcdCfg:"Configuració", lcdOff:"○ Desconnectat",
+      editHint:"Retorn desa · Esc cancel·la", gA:"A · Pantalla app", gB:"B · Walkie Guaita", gC:"C · Walkie temes", menu:"Menú", nMembers:"{n} al canal", vuTx:"TX · PARLES", vuRx:"RX · REPS", hMembers:"Al canal", hLog:"Registre",
       hintHold:"mantén premut", hintToggle:"toca per començar / acabar",
       sIdle:"Desconnectat", sConnecting:"Connectant…", sConnected:"Connectat", sReconnecting:"Reconnectant…", sError:"Error",
       host:"amfitrió", me:"tu", anon:"Anònim",
@@ -292,7 +388,10 @@ const GW = (() => {
       instIOS:"<p><b>iPhone / iPad (Safari):</b> tap <b>Share</b> (the square with an arrow) ▸ <b>Add to Home Screen</b> ▸ <b>Add</b>.</p>",
       instOther:"<p><b>Android (Chrome):</b> menu ⋮ ▸ <b>Install app</b>.</p><p><b>Computer (Chrome / Edge):</b> install icon in the address bar.</p>",
       instNote:"<p>It must be opened over <b>https</b>. Once installed it opens full screen; talking needs an internet connection.</p>", aPrivacy:"Privacy", aLicenses:"Licences", aAbout:"About guaitaWalkie",
-      lAlias:"Alias", lChannel:"Channel", ptt:"TALK", pttTx:"ON AIR", menu:"Menu", nMembers:"{n} on channel", vuTx:"TX · SENDING", vuRx:"RX · RECEIVING", hMembers:"On channel", hLog:"Log",
+      lAlias:"Alias", lChannel:"Channel", ptt:"TALK", pttTx:"ON AIR", pttW:"PUSH TO TALK", pttOff:"CONNECT FIRST",
+      lAspect:"Look", lMode:"Mode", lKey:"Key", lSounds:"Sounds", lScreen:"Screen", vOn:"on", vOff:"off", vHold:"hold", vToggle:"tap", vWakeOn:"on", vWakeOff:"auto",
+      sidePtt:"Talk (side button)", skMenu:"Menu", skUp:"Up", skDown:"Down", skOk:"OK", lcdCfg:"Settings", lcdOff:"○ Disconnected",
+      editHint:"Enter saves · Esc cancels", gA:"A · App screen", gB:"B · Guaita walkie", gC:"C · Walkie themes", menu:"Menu", nMembers:"{n} on channel", vuTx:"TX · SENDING", vuRx:"RX · RECEIVING", hMembers:"On channel", hLog:"Log",
       hintHold:"press and hold", hintToggle:"tap to start / stop",
       sIdle:"Disconnected", sConnecting:"Connecting…", sConnected:"Connected", sReconnecting:"Reconnecting…", sError:"Error",
       host:"host", me:"you", anon:"Anonymous",
@@ -319,12 +418,13 @@ const GW = (() => {
   };
 
   /* ---------- estat ---------- */
-  const opts = { lang:"ca", alias:"", channel:"", mode:"hold", sounds:true, wake:true, pttKey:{ code:"Space", key:" " }, server:{host:"",port:"",path:"",secure:true} };
+  const opts = { lang:"ca", alias:"", channel:"", mode:"hold", sounds:true, wake:true, pttKey:{ code:"Space", key:" " }, skin:"magenta", server:{host:"",port:"",path:"",secure:true} };
   const st = {
     active:false, peer:null, role:null, selfId:null, channel:"", alias:"",
     hostConn:null, conns:new Map(), members:new Map(), calls:new Map(), audios:new Map(),
     talkers:new Set(), stream:null, tx:false, ctx:null, localAn:null, remoteAn:new Map(),
-    wl:null, retry:null, statusKey:"sIdle", statusArg:""
+    wl:null, retry:null, statusKey:"sIdle", statusArg:"",
+    scr:"main", sel:0, ssel:0, editing:null
   };
 
   const t = (k, vars) => {
@@ -388,6 +488,7 @@ const GW = (() => {
         if (o.mode === "hold" || o.mode === "toggle") opts.mode = o.mode;
         if (typeof o.sounds === "boolean") opts.sounds = o.sounds;
         if (typeof o.wake === "boolean") opts.wake = o.wake;
+        if (typeof o.skin === "string" && SKINS[o.skin]) opts.skin = o.skin;
         if (o.pttKey && typeof o.pttKey.code === "string" && typeof o.pttKey.key === "string")
           opts.pttKey = { code:o.pttKey.code.slice(0, 40), key:o.pttKey.key.slice(0, 40) };
         if (o.server && typeof o.server === "object") Object.assign(opts.server, {
@@ -419,6 +520,7 @@ const GW = (() => {
     document.body.classList.toggle("joined", st.active);
     $("ptt").disabled = !(key === "sConnected" && st.stream);
     refreshMenu();
+    renderLcd();
   }
   function applyLang(){
     document.documentElement.lang = opts.lang;
@@ -430,6 +532,7 @@ const GW = (() => {
     $("pttHint").textContent = t(opts.mode === "hold" ? "hintHold" : "hintToggle") + " · " + keyLabel(opts.pttKey);
     $("foot").textContent = "guaitaWalkie " + VERSION + " · AGPL-3.0-only\n© 2026 SBS BiM Consulting, Jordi Subirós";
     $("foot").style.whiteSpace = "pre-line";
+    buildSkinMenu();
     setStatus(st.statusKey, st.statusArg);
     renderMembers(); renderWho();
   }
@@ -443,6 +546,7 @@ const GW = (() => {
     q("sounds").forEach((b) => b.classList.toggle("on", opts.sounds));
     q("wake").forEach((b) => b.classList.toggle("on", opts.wake));
     q("lang-ca").forEach((b) => b.classList.toggle("on", opts.lang === "ca"));
+    document.querySelectorAll("[data-act^='skin:']").forEach((b) => b.classList.toggle("on", b.dataset.act === "skin:" + opts.skin));
     q("lang-en").forEach((b) => b.classList.toggle("on", opts.lang === "en"));
   }
   function aliasOf(id){
@@ -475,7 +579,9 @@ const GW = (() => {
     else if (st.tx) el.textContent = t("txNow");
     else if (others.length) el.textContent = t("talking", { a:others.join(", ") });
     else if (st.statusKey !== "sError") el.textContent = "";
-    $("pttLbl").textContent = t(st.tx ? "pttTx" : "ptt");
+    const W = document.body.dataset.layout === "w";
+    $("pttLbl").textContent = t(st.tx ? "pttTx" : (W ? (st.statusKey === "sConnected" ? "pttW" : "pttOff") : "ptt"));
+    $("sidePtt").classList.toggle("tx", st.tx);
     const dir = st.tx ? "tx" : (others.length ? "rx" : "");
     const lbl = $("vuDir"), lamp = $("vuLamp");
     lbl.textContent = dir ? t(dir === "tx" ? "vuTx" : "vuRx") : "";
@@ -826,6 +932,149 @@ const GW = (() => {
     } catch (e) { st.wl = null; }
   }
 
+  /* ---------- aspectes i disseny walkie ---------- */
+  const skinName = (k) => (SKINS[k] ? SKINS[k][opts.lang] || SKINS[k].ca : k);
+  function applySkin(k, preview){
+    if (!SKINS[k]) k = "magenta";
+    const b = document.body;
+    if (!(preview && k === "a")) b.dataset.layout = k === "a" ? "a" : "w";
+    b.dataset.skin = (preview && k === "a") ? opts.skin : k;
+    if (!preview){ opts.skin = k; save(); }
+    renderWho(); renderLcd();
+  }
+  function buildSkinMenu(){
+    const box = $("skinMenu"); if (!box) return;
+    box.textContent = "";
+    ["A", "B", "C"].forEach((g) => {
+      const h = document.createElement("div"); h.className = "sub"; h.textContent = t("g" + g); box.appendChild(h);
+      SKIN_KEYS.filter((k) => SKINS[k].g === g).forEach((k) => {
+        const b = document.createElement("button"); b.dataset.act = "skin:" + k; b.textContent = skinName(k); box.appendChild(b);
+      });
+    });
+  }
+  function onOff(v){ return t(v ? "vOn" : "vOff"); }
+  function cfgRows(){
+    const r = [];
+    if (!st.active){
+      r.push(["connect", t("aConnect"), ""], ["alias", t("lAlias"), $("alias").value.trim() || t("anon")], ["channel", t("lChannel"), sanitizeChannel($("channel").value) || "—"], ["random", t("aRandom"), ""]);
+    } else r.push(["disconnect", t("aDisconnect"), ""]);
+    r.push(["copylink", t("aCopyLink"), ""], ["copyauto", t("aCopyAuto"), ""],
+      ["skin", t("lAspect"), skinName(opts.skin) + " ▸"],
+      ["mode", t("lMode"), t(opts.mode === "hold" ? "vHold" : "vToggle")],
+      ["pttkey", t("lKey"), keyLabel(opts.pttKey)],
+      ["sounds", t("lSounds"), onOff(opts.sounds)],
+      ["wake", t("lScreen"), t(opts.wake ? "vWakeOn" : "vWakeOff")],
+      ["lang", t("mLang"), opts.lang.toUpperCase()],
+      ["server", t("aServer"), ""], ["log", t("hLog"), "▸"],
+      ["help", t("aHelp"), "▸"], ["manual", t("aManual"), "▸"], ["install", t("aInstall"), "▸"],
+      ["privacy", t("aPrivacy"), "▸"], ["licenses", t("aLicenses"), "▸"], ["about", t("aAbout"), "▸"]);
+    return r;
+  }
+  function offRows(){
+    return [["alias", t("lAlias"), $("alias").value.trim() || t("anon")], ["channel", t("lChannel"), sanitizeChannel($("channel").value) || "—"], ["connect", t("aConnect"), "OK ▸"]];
+  }
+  function lcdScreen(){ return st.scr === "main" && !st.active ? "off" : st.scr; }
+  function rowsFor(scr){
+    if (scr === "skin") return SKIN_KEYS.map((k) => ["skin:" + k, SKINS[k].g + " · " + skinName(k), k === opts.skin ? "●" : ""]);
+    if (scr === "config") return cfgRows();
+    if (scr === "off") return offRows();
+    return [];
+  }
+  function lcdRowsVisible(){ try { return matchMedia("(max-height:700px)").matches ? 4 : 5; } catch (e) { return 5; } }
+  function renderLcd(){
+    const b = document.body;
+    const W = b.dataset.layout === "w", scr = lcdScreen();
+    b.dataset.scr = W && scr !== "main" ? "list" : "main";
+    $("footAlias").textContent = (st.alias || $("alias").value.trim() || t("anon"));
+    $("footMode").textContent = t(opts.mode === "hold" ? "vHold" : "vToggle");
+    $("footKey").textContent = t("lKey") + " " + keyLabel(opts.pttKey);
+    const ul = $("lcdList"); ul.textContent = "";
+    if (!W || scr === "main") return;
+    const rows = rowsFor(scr), selKey = scr === "skin" ? "ssel" : "sel";
+    st[selKey] = Math.max(0, Math.min(st[selKey], rows.length - 1));
+    const sel = st[selKey], n = lcdRowsVisible(), top = Math.max(0, Math.min(sel - Math.floor(n / 2), rows.length - n));
+    $("lcdListTitle").textContent = scr === "skin" ? t("lAspect") : scr === "off" ? t("lcdOff") : t("lcdCfg");
+    $("lcdListPos").textContent = scr === "off" ? "" : (sel + 1) + "/" + rows.length;
+    rows.slice(top, top + n).forEach((r, i) => {
+      const li = document.createElement("li"), a = document.createElement("span"), v = document.createElement("span");
+      a.textContent = r[1]; v.textContent = r[2]; li.append(a, v);
+      if (top + i === sel) li.className = "sel";
+      li.addEventListener("click", () => { st[selKey] = top + i; renderLcd(); softKey("ok"); });
+      ul.appendChild(li);
+    });
+  }
+  function openEdit(field){
+    st.editing = field;
+    const f = $("lcdEdit"), inp = $("lcdInput");
+    $("lcdEditLbl").textContent = t(field === "alias" ? "lAlias" : "lChannel");
+    $("lcdEditHint").textContent = t("editHint");
+    inp.maxLength = field === "alias" ? 24 : 32;
+    inp.value = $(field).value;
+    f.classList.add("show");
+    try { inp.focus(); inp.select(); } catch (e) {}
+  }
+  function closeEdit(apply){
+    if (!st.editing) return;
+    const field = st.editing; st.editing = null;
+    if (apply){
+      let v = $("lcdInput").value;
+      if (field === "channel") v = sanitizeChannel(v);
+      else v = v.trim().slice(0, 24);
+      $(field).value = v;
+      if (field === "alias") opts.alias = v; else opts.channel = v;
+      save();
+      if (!st.active) $("lcdChan").textContent = sanitizeChannel($("channel").value) || "—";
+    }
+    $("lcdEdit").classList.remove("show");
+    renderLcd();
+  }
+  function runRow(key){
+    if (key === "alias" || key === "channel"){ openEdit(key); return; }
+    if (key === "skin"){ st.scr = "skin"; st.ssel = Math.max(0, SKIN_KEYS.indexOf(opts.skin)); renderLcd(); return; }
+    if (key.indexOf("skin:") === 0){ st.scr = "config"; applySkin(key.slice(5)); return; }
+    if (key === "mode"){ run(opts.mode === "hold" ? "mode-toggle" : "mode-hold"); renderLcd(); return; }
+    if (key === "lang"){ run(opts.lang === "ca" ? "lang-en" : "lang-ca"); return; }
+    if (key === "log"){ openWin(t("hLog"), '<pre style="white-space:pre-wrap;font:12px var(--mono);margin:0">' + esc($("log").textContent || "—") + "</pre>"); return; }
+    if (key === "connect" || key === "disconnect") st.scr = "main";
+    run(key);
+    renderLcd();
+  }
+  function softKey(k){
+    if (st.editing) return;
+    ensureCtx();
+    const scr = lcdScreen();
+    if (k === "menu"){
+      if (scr === "skin"){ st.scr = "config"; applySkin(opts.skin); return; }
+      st.scr = scr === "config" ? "main" : "config";
+      st.sel = 0;
+      renderLcd(); return;
+    }
+    if (scr === "main"){ if (k === "ok" || k === "down") { st.scr = "config"; st.sel = 0; renderLcd(); } return; }
+    const selKey = scr === "skin" ? "ssel" : "sel", rows = rowsFor(scr);
+    st[selKey] = Math.max(0, Math.min(st[selKey], rows.length - 1));
+    if (k === "up") st[selKey] = Math.max(0, st[selKey] - 1);
+    else if (k === "down") st[selKey] = Math.min(rows.length - 1, st[selKey] + 1);
+    else if (k === "ok"){ const r = rows[st[selKey]]; if (r) runRow(r[0]); return; }
+    if (scr === "skin") applySkin(SKIN_KEYS[st.ssel], true); else renderLcd();
+  }
+  function wireWalkie(){
+    document.querySelectorAll(".softkeys [data-sk]").forEach((b) => b.addEventListener("click", () => softKey(b.dataset.sk)));
+    $("lcdEdit").addEventListener("submit", (ev) => { ev.preventDefault(); closeEdit(true); });
+    $("lcdInput").addEventListener("keydown", (ev) => { if (ev.key === "Escape"){ ev.preventDefault(); ev.stopPropagation(); closeEdit(false); } });
+    $("lcdInput").addEventListener("blur", () => { if (st.editing) closeEdit(true); });
+    document.addEventListener("keydown", (ev) => {
+      if (document.body.dataset.layout !== "w" || st.editing || keyCapture) return;
+      if (ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA")) return;
+      if ($("ovl").classList.contains("show")) return;
+      if (keyMatches(ev, opts.pttKey)) return;
+      const m = { ArrowUp:"up", ArrowDown:"down", Enter:"ok", Escape:"menu" }[ev.key];
+      if (!m) return;
+      if (m === "menu" && st.scr === "main") return;
+      ev.preventDefault(); softKey(m);
+    });
+    try { matchMedia("(max-height:700px)").addEventListener("change", renderLcd); } catch (e) {}
+  }
+
   /* ---------- accions ---------- */
   function copyLink(auto){
     const ch = sanitizeChannel(st.active ? st.channel : $("channel").value);
@@ -888,24 +1137,29 @@ const GW = (() => {
       if (!ev.target.closest(".dpanel, .win .bd, #log")) ev.preventDefault();
     }, { passive:false });
   }
-  function run(a){ const f = ACTIONS[a]; if (f) f(); }
+  function run(a){
+    if (typeof a === "string" && a.indexOf("skin:") === 0){ applySkin(a.slice(5)); refreshMenu(); return; }
+    const f = ACTIONS[a]; if (f) f();
+  }
 
   /* ---------- botó PTT ---------- */
   function wirePtt(){
     const b = $("ptt");
-    b.addEventListener("pointerdown", (ev) => {
+    [b, $("sidePtt")].forEach((el) => {
+    el.addEventListener("pointerdown", (ev) => {
       if (b.disabled) return;
       ev.preventDefault();
       ensureCtx();
       if (opts.mode === "toggle"){ setTx(!st.tx); return; }
-      try { b.setPointerCapture(ev.pointerId); } catch (e) {}
+      try { el.setPointerCapture(ev.pointerId); } catch (e) {}
       setTx(true);
     });
     const up = () => { if (opts.mode === "hold") setTx(false); };
-    b.addEventListener("pointerup", up);
-    b.addEventListener("pointercancel", up);
-    b.addEventListener("lostpointercapture", up);
-    b.addEventListener("contextmenu", (ev) => ev.preventDefault());
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    el.addEventListener("lostpointercapture", up);
+    el.addEventListener("contextmenu", (ev) => ev.preventDefault());
+    });
     const typing = (ev) => ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA");
     document.addEventListener("keydown", (ev) => {
       if (keyCapture){ if (keyCapture(ev)){ ev.preventDefault(); keyCapture = null; } return; }
@@ -933,7 +1187,8 @@ const GW = (() => {
     document.querySelectorAll("#setup [data-act]").forEach((b) => b.addEventListener("click", () => run(b.dataset.act)));
     $("channel").addEventListener("input", () => { if (!st.active) $("lcdChan").textContent = sanitizeChannel($("channel").value) || "—"; });
     $("channel").addEventListener("keydown", (ev) => { if (ev.key === "Enter") connect(); });
-    wireMenu(); wirePtt(); setNeedle(VU_MIN);
+    wireMenu(); wirePtt(); wireWalkie(); setNeedle(VU_MIN);
+    document.body.dataset.skin = opts.skin; document.body.dataset.layout = opts.skin === "a" ? "a" : "w";
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible"){ if (st.active) wake(true); ensureCtx(); }
       else { setTx(false); if (st.active) log(t("logBg")); }
@@ -950,7 +1205,7 @@ const GW = (() => {
     }
   }
 
-  return { VERSION, I18N, opts, st, t, sanitizeChannel, validChannel, hostId, cleanAlias, randomChannel, callTargets, validRoster, keyMatches, keyLabel, autoParam,
+  return { VERSION, I18N, opts, st, t, sanitizeChannel, validChannel, hostId, cleanAlias, randomChannel, callTargets, validRoster, keyMatches, keyLabel, autoParam, SKINS, applySkin, softKey,
            connect, disconnect, setTx, run, applyLang, serverOpts, init };
 })();
 window.GW = GW;
