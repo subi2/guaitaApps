@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  guaitaWalkie 0.4.0 — walkie-talkie web (prémer per parlar) sobre WebRTC
+  guaitaWalkie 0.4.2 — walkie-talkie web (prémer per parlar) sobre WebRTC
   Copyright (C) 2026 SBS BiM Consulting, Jordi Subirós
   SPDX-License-Identifier: AGPL-3.0-only
 
@@ -236,6 +236,7 @@ body:not(.joined) .pttZone{min-height:0}
       <div id="log"></div>
     </div></section>
     <section class="grp"><button class="gh" aria-expanded="false" data-i18n="mHelp">Ajuda</button><div class="gb">
+      <button data-act="diag" data-i18n="aDiag">Diagnòstic</button>
       <button data-act="help" data-i18n="aHelp">Com funciona</button>
       <button data-act="manual" data-i18n="aManual">Manual d'ús</button>
       <button data-act="install" data-i18n="aInstall">Instal·la l'app</button>
@@ -318,9 +319,9 @@ body:not(.joined) .pttZone{min-height:0}
 </script>
 <script>
 "use strict";
-/* guaitaWalkie 0.4.0 — SPDX-License-Identifier: AGPL-3.0-only — © 2026 SBS BiM Consulting, Jordi Subirós */
+/* guaitaWalkie 0.4.2 — SPDX-License-Identifier: AGPL-3.0-only — © 2026 SBS BiM Consulting, Jordi Subirós */
 const GW = (() => {
-  const VERSION = "0.4.0";
+  const VERSION = "0.4.2";
   const PREFIX = "guaitawalkie-";
   const STORE = "guaitaWalkie.v1";
   /* aspectes: A = pantalla app (v0.3); B i C = disseny walkie */
@@ -351,7 +352,22 @@ const GW = (() => {
       lAlias:"Àlies", lChannel:"Canal", ptt:"PARLA", pttTx:"EN LÍNIA", pttW:"PREM PER PARLAR", pttOff:"CONNECTA PRIMER",
       lAspect:"Aspecte", lMode:"Mode", lKey:"Tecla", lSounds:"Sons", lScreen:"Pantalla", vOn:"sí", vOff:"no", vHold:"premut", vToggle:"toc", vWakeOn:"encesa", vWakeOff:"auto",
       sidePtt:"Parla (botó lateral)", skMenu:"Menú", skUp:"Amunt", skDown:"Avall", skOk:"D'acord", lcdCfg:"Configuració", lcdOff:"○ Desconnectat",
-      editHint:"Retorn desa · Esc cancel·la", gA:"A · Pantalla app", gB:"B · Walkie Guaita", gC:"C · Walkie temes", menu:"Menú", nMembers:"{n} al canal", vuTx:"TX · PARLES", vuRx:"RX · REPS", hMembers:"Al canal", hLog:"Registre",
+      editHint:"Retorn desa · Esc cancel·la",
+      aDiag:"Diagnòstic", dTitle:"Diagnòstic de connexió", dRetry:"Torna a comprovar", dRunning:"Comprovant…",
+      dHttps:"Connexió segura (https)", dHttpsBad:"Obre l'app per https (per exemple, des de GitHub Pages). Sense https no hi ha micròfon.",
+      dRtc:"Navegador compatible amb WebRTC", dRtcBad:"Aquest navegador no pot fer trucades WebRTC. Prova Safari o Chrome actualitzats.",
+      dMic:"Micròfon", dMicOn:"obert", dMicPend:"encara no s'ha demanat (es demana en connectar)", dMicDenied:"permís denegat: revisa els permisos del lloc web al navegador", dMicNo:"no disponible",
+      dSrv:"Servidor de connexió", dSrvOk:"respon ({ms} ms)", dSrvBad:"no respon: caigut o bloquejat per la xarxa. Prova amb 4G o un altre servidor.",
+      dChan:"Canal", dChanOff:"no connectat", dChanSolo:"#{c}: només hi ets tu. Comprova que l'altre telèfon fa servir exactament el mateix canal i servidor.", dChanOk:"#{c}: {n} membres ({r})",
+      dRoleHost:"amfitrió", dRoleClient:"client",
+      dPeer:"Àudio amb {a}", dPeerDirect:"connectat directe", dPeerRelay:"connectat via relleu (TURN)", dPeerWait:"negociant…", dPeerFail:"ha fallat: la xarxa no deixa passar l'àudio ni pel relleu", dPeerNone:"sense trucada d'àudio",
+      dRx:"rebuts {kb} kB", dAudio:"So del navegador", dAudioOk:"actiu", dAudioSusp:"en pausa: toca la pantalla per activar-lo",
+      dVersion:"Versió",
+      srvTurn:"Servidor de relleu TURN propi (opcional)", srvTurnUrls:"URL (separades per comes), p. ex. turns:turn.exemple.cat:443?transport=tcp", srvTurnUser:"Usuari", srvTurnPass:"Contrasenya",
+      srvRelay:"Força el relleu (només per provar)", srvTurnNote:"Amb 4G/5G els operadors sovint impedeixen la connexió directa: cal un relleu TURN, millor per TCP/TLS al port 443. El relleu públic de PeerJS va inclòs però no és fiable. Les dades del TURN es desen només en aquest navegador.",
+      errNoHost:"No arriba a l'amfitrió: la xarxa bloqueja la connexió", logTimeout:"Temps esgotat connectant amb l'amfitrió ({s} s). Es torna a provar.",
+      logIce:"Xarxa: {st} · candidats locals host {h}, srflx {x}, relay {r}", logNoRelay:"Cap candidat de relleu: el servidor TURN no respon. Configura'n un a Servidor de connexió.",
+      dTurn:"Relleu TURN", dTurnPub:"públic de PeerJS (no fiable)", dTurnOwn:"propi: {u}", dTurnForce:" · relleu forçat", dIce:"Última negociació", dIceNone:"encara cap", gA:"A · Pantalla app", gB:"B · Walkie Guaita", gC:"C · Walkie temes", menu:"Menú", nMembers:"{n} al canal", vuTx:"TX · PARLES", vuRx:"RX · REPS", hMembers:"Al canal", hLog:"Registre",
       hintHold:"mantén premut", hintToggle:"toca per començar / acabar",
       sIdle:"Desconnectat", sConnecting:"Connectant…", sConnected:"Connectat", sReconnecting:"Reconnectant…", sError:"Error",
       host:"amfitrió", me:"tu", anon:"Anònim",
@@ -391,7 +407,22 @@ const GW = (() => {
       lAlias:"Alias", lChannel:"Channel", ptt:"TALK", pttTx:"ON AIR", pttW:"PUSH TO TALK", pttOff:"CONNECT FIRST",
       lAspect:"Look", lMode:"Mode", lKey:"Key", lSounds:"Sounds", lScreen:"Screen", vOn:"on", vOff:"off", vHold:"hold", vToggle:"tap", vWakeOn:"on", vWakeOff:"auto",
       sidePtt:"Talk (side button)", skMenu:"Menu", skUp:"Up", skDown:"Down", skOk:"OK", lcdCfg:"Settings", lcdOff:"○ Disconnected",
-      editHint:"Enter saves · Esc cancels", gA:"A · App screen", gB:"B · Guaita walkie", gC:"C · Walkie themes", menu:"Menu", nMembers:"{n} on channel", vuTx:"TX · SENDING", vuRx:"RX · RECEIVING", hMembers:"On channel", hLog:"Log",
+      editHint:"Enter saves · Esc cancels",
+      aDiag:"Diagnostics", dTitle:"Connection diagnostics", dRetry:"Check again", dRunning:"Checking…",
+      dHttps:"Secure connection (https)", dHttpsBad:"Open the app over https (e.g. from GitHub Pages). Without https there is no microphone.",
+      dRtc:"WebRTC-capable browser", dRtcBad:"This browser cannot make WebRTC calls. Try an up-to-date Safari or Chrome.",
+      dMic:"Microphone", dMicOn:"open", dMicPend:"not requested yet (asked when connecting)", dMicDenied:"permission denied: check the site permissions in the browser", dMicNo:"not available",
+      dSrv:"Connection server", dSrvOk:"responds ({ms} ms)", dSrvBad:"no response: down or blocked by the network. Try 4G or another server.",
+      dChan:"Channel", dChanOff:"not connected", dChanSolo:"#{c}: only you. Check the other phone uses exactly the same channel and server.", dChanOk:"#{c}: {n} members ({r})",
+      dRoleHost:"host", dRoleClient:"client",
+      dPeer:"Audio with {a}", dPeerDirect:"connected directly", dPeerRelay:"connected via relay (TURN)", dPeerWait:"negotiating…", dPeerFail:"failed: the network blocks audio, even through the relay", dPeerNone:"no audio call",
+      dRx:"{kb} kB received", dAudio:"Browser sound", dAudioOk:"active", dAudioSusp:"paused: tap the screen to enable it",
+      dVersion:"Version",
+      srvTurn:"Own TURN relay server (optional)", srvTurnUrls:"URLs (comma separated), e.g. turns:turn.example.com:443?transport=tcp", srvTurnUser:"Username", srvTurnPass:"Password",
+      srvRelay:"Force relay (testing only)", srvTurnNote:"On 4G/5G carriers often block direct connections: a TURN relay is needed, ideally TCP/TLS on port 443. The PeerJS public relay is included but unreliable. TURN details are stored only in this browser.",
+      errNoHost:"Cannot reach the host: the network blocks the connection", logTimeout:"Timed out connecting to the host ({s} s). Retrying.",
+      logIce:"Network: {st} · local candidates host {h}, srflx {x}, relay {r}", logNoRelay:"No relay candidate: the TURN server does not respond. Set one up in Connection server.",
+      dTurn:"TURN relay", dTurnPub:"PeerJS public (unreliable)", dTurnOwn:"own: {u}", dTurnForce:" · relay forced", dIce:"Last negotiation", dIceNone:"none yet", gA:"A · App screen", gB:"B · Guaita walkie", gC:"C · Walkie themes", menu:"Menu", nMembers:"{n} on channel", vuTx:"TX · SENDING", vuRx:"RX · RECEIVING", hMembers:"On channel", hLog:"Log",
       hintHold:"press and hold", hintToggle:"tap to start / stop",
       sIdle:"Disconnected", sConnecting:"Connecting…", sConnected:"Connected", sReconnecting:"Reconnecting…", sError:"Error",
       host:"host", me:"you", anon:"Anonymous",
@@ -418,12 +449,12 @@ const GW = (() => {
   };
 
   /* ---------- estat ---------- */
-  const opts = { lang:"ca", alias:"", channel:"", mode:"hold", sounds:true, wake:true, pttKey:{ code:"Space", key:" " }, skin:"magenta", server:{host:"",port:"",path:"",secure:true} };
+  const opts = { lang:"ca", alias:"", channel:"", mode:"hold", sounds:true, wake:true, pttKey:{ code:"Space", key:" " }, skin:"magenta", server:{host:"",port:"",path:"",secure:true}, turn:{urls:"",user:"",pass:"",relay:false} };
   const st = {
     active:false, peer:null, role:null, selfId:null, channel:"", alias:"",
     hostConn:null, conns:new Map(), members:new Map(), calls:new Map(), audios:new Map(),
     talkers:new Set(), stream:null, tx:false, ctx:null, localAn:null, remoteAn:new Map(),
-    wl:null, retry:null, statusKey:"sIdle", statusArg:"",
+    wl:null, retry:null, connTimer:null, ice:null, statusKey:"sIdle", statusArg:"",
     scr:"main", sel:0, ssel:0, editing:null
   };
 
@@ -493,6 +524,8 @@ const GW = (() => {
           opts.pttKey = { code:o.pttKey.code.slice(0, 40), key:o.pttKey.key.slice(0, 40) };
         if (o.server && typeof o.server === "object") Object.assign(opts.server, {
           host:String(o.server.host || ""), port:String(o.server.port || ""), path:String(o.server.path || ""), secure:o.server.secure !== false });
+        if (o.turn && typeof o.turn === "object") Object.assign(opts.turn, {
+          urls:String(o.turn.urls || "").slice(0, 400), user:String(o.turn.user || "").slice(0, 200), pass:String(o.turn.pass || "").slice(0, 200), relay:o.turn.relay === true });
       }
     } catch (e) {}
   }
@@ -612,14 +645,25 @@ const GW = (() => {
       '<div class="row"><label>' + esc(t("srvPort")) + '<input type="text" id="sPort" inputmode="numeric" value="' + esc(s.port) + '"></label>' +
       '<label>' + esc(t("srvPath")) + '<input type="text" id="sPath" value="' + esc(s.path) + '" placeholder="/"></label></div>' +
       '<label style="flex-direction:row;align-items:center;gap:6px;color:var(--txt)"><input type="checkbox" id="sSec"' + (s.secure ? " checked" : "") + '>' + esc(t("srvSecure")) + '</label>' +
-      '<p style="color:var(--dim);font-size:12px;margin:0">' + esc(t("srvNote")) + '</p></div>',
-      [{ label:t("reset"), fn:() => { Object.assign(opts.server, { host:"", port:"", path:"", secure:true }); save(); } },
+      '<p style="color:var(--dim);font-size:12px;margin:0">' + esc(t("srvNote")) + '</p>' +
+      '<hr style="border:0;border-top:1px solid var(--line);margin:4px 0;width:100%">' +
+      '<b style="font-size:13px">' + esc(t("srvTurn")) + '</b>' +
+      '<label>' + esc(t("srvTurnUrls")) + '<input type="text" id="tUrls" value="' + esc(opts.turn.urls) + '" autocapitalize="off" spellcheck="false"></label>' +
+      '<div class="row"><label>' + esc(t("srvTurnUser")) + '<input type="text" id="tUser" value="' + esc(opts.turn.user) + '" autocapitalize="off" spellcheck="false" autocomplete="off"></label>' +
+      '<label>' + esc(t("srvTurnPass")) + '<input type="password" id="tPass" value="' + esc(opts.turn.pass) + '" autocomplete="off" style="background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-family:var(--mono);font-size:16px;color:var(--txt)"></label></div>' +
+      '<label style="flex-direction:row;align-items:center;gap:6px;color:var(--txt)"><input type="checkbox" id="tRelay"' + (opts.turn.relay ? " checked" : "") + '>' + esc(t("srvRelay")) + '</label>' +
+      '<p style="color:var(--dim);font-size:12px;margin:0">' + esc(t("srvTurnNote")) + '</p></div>',
+      [{ label:t("reset"), fn:() => { Object.assign(opts.server, { host:"", port:"", path:"", secure:true }); Object.assign(opts.turn, { urls:"", user:"", pass:"", relay:false }); save(); } },
        { label:t("close") },
        { label:t("save"), pri:true, fn:() => {
           opts.server.host = $("sHost").value.trim().replace(/^wss?:\/\/|^https?:\/\//, "").replace(/\/.*$/, "");
           opts.server.port = $("sPort").value.replace(/\D/g, "").slice(0, 5);
           opts.server.path = $("sPath").value.trim();
-          opts.server.secure = $("sSec").checked; save(); } }]);
+          opts.server.secure = $("sSec").checked;
+          opts.turn.urls = $("tUrls").value.trim().slice(0, 400);
+          opts.turn.user = $("tUser").value.slice(0, 200);
+          opts.turn.pass = $("tPass").value.slice(0, 200);
+          opts.turn.relay = $("tRelay").checked; save(); } }]);
   }
   let keyCapture = null;
   function keyWin(){
@@ -649,7 +693,26 @@ const GW = (() => {
       o.port = s.port ? parseInt(s.port, 10) : (s.secure ? 443 : 80);
       if (s.path) o.path = s.path.startsWith("/") ? s.path : "/" + s.path;
     }
+    o.config = iceConfig();
     return o;
+  }
+  /* ICE: STUN públics + relleu públic de PeerJS + relleu TURN propi opcional */
+  function turnUrls(){
+    return String(opts.turn.urls || "").split(/[\s,;]+/).map((u) => u.trim()).filter((u) => /^(turns?|stun):[^\s]+$/i.test(u)).slice(0, 6);
+  }
+  function iceConfig(){
+    const ice = [
+      { urls:["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] },
+      { urls:["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"], username:"peerjs", credential:"peerjsp" }
+    ];
+    const own = turnUrls();
+    if (own.length){
+      const e = { urls:own };
+      if (opts.turn.user) e.username = opts.turn.user;
+      if (opts.turn.pass) e.credential = opts.turn.pass;
+      ice.unshift(e);
+    }
+    return { iceServers:ice, iceTransportPolicy:opts.turn.relay ? "relay" : "all", sdpSemantics:"unified-plan" };
   }
 
   /* ---------- àudio ---------- */
@@ -783,6 +846,31 @@ const GW = (() => {
     wireCommon(p);
   }
 
+  /* seguiment de la negociació ICE (per al registre i el diagnòstic) */
+  const CFG = { connTimeout:15000, retryDelay:3000 };
+  function watchIce(conn, label){
+    const go = () => {
+      const pc = conn && conn.peerConnection;
+      if (!pc || pc.__gwWatched) return !!pc;
+      pc.__gwWatched = true;
+      const c = { host:0, srflx:0, relay:0, prflx:0 };
+      st.ice = { label, state:"new", cand:c, at:Date.now() };
+      const rec = st.ice;
+      try {
+        pc.addEventListener("icecandidate", (ev) => { const cd = ev.candidate; if (!cd) return; const m = / typ (\w+)/.exec(cd.candidate || ""); const ty = cd.type || (m && m[1]); if (ty && ty in c) c[ty]++; });
+        pc.addEventListener("iceconnectionstatechange", () => {
+          rec.state = pc.iceConnectionState;
+          if (rec.state === "failed" || rec.state === "connected" || rec.state === "completed"){
+            log(t("logIce", { st:rec.state, h:c.host, x:c.srflx, r:c.relay }));
+            if (rec.state === "failed" && !c.relay) log(t("logNoRelay"));
+          }
+        });
+      } catch (e) {}
+      return true;
+    };
+    if (!go()){ let n = 0; const iv = setInterval(() => { if (go() || ++n > 20) clearInterval(iv); }, 100); }
+  }
+  function clearConnTimer(){ if (st.connTimer){ clearTimeout(st.connTimer); st.connTimer = null; } }
   function joinAsClient(){
     if (!st.active) return;
     const p = makePeer(); st.peer = p;
@@ -792,7 +880,21 @@ const GW = (() => {
       st.members = new Map([[id, { alias:st.alias }]]);
       const c = p.connect(hostId(st.channel), { reliable:true });
       st.hostConn = c;
-      c.on("open", () => { if (st.peer !== p) return; safeSend(c, { t:"hello", alias:st.alias }); setStatus("sConnected"); log(t("logClient")); });
+      watchIce(c, "host");
+      clearConnTimer();
+      st.connTimer = setTimeout(() => {
+        st.connTimer = null;
+        if (st.peer !== p || c.open || !st.active) return;
+        const ice = st.ice || { cand:{ host:0, srflx:0, relay:0 }, state:"?" };
+        log(t("logTimeout", { s:Math.round(CFG.connTimeout / 1000) }));
+        log(t("logIce", { st:ice.state, h:ice.cand.host, x:ice.cand.srflx, r:ice.cand.relay }));
+        if (!ice.cand.relay) log(t("logNoRelay"));
+        teardownPeer();
+        setStatus("sError", t("errNoHost"));
+        clearTimeout(st.retry);
+        st.retry = setTimeout(() => { if (st.active){ setStatus("sReconnecting"); join(); } }, CFG.retryDelay);
+      }, CFG.connTimeout);
+      c.on("open", () => { if (st.peer !== p) return; clearConnTimer(); safeSend(c, { t:"hello", alias:st.alias }); setStatus("sConnected"); log(t("logClient")); });
       c.on("data", (d) => { if (st.peer === p) onClientData(d); });
       c.on("close", () => { if (st.peer === p && st.hostConn === c) hostLost(); });
       c.on("error", () => {});
@@ -814,6 +916,7 @@ const GW = (() => {
     const id = call.peer, old = st.calls.get(id);
     if (old && old !== call){ try { old.close(); } catch (e) {} }
     st.calls.set(id, call);
+    watchIce(call, id);
     call.on("stream", (s) => { if (st.calls.get(id) === call) playRemote(id, s); });
     call.on("close", () => { if (st.calls.get(id) === call){ st.calls.delete(id); dropAudio(id); } });
     call.on("error", () => {});
@@ -904,6 +1007,7 @@ const GW = (() => {
     log(t("errPeer", { e:ty || (err && err.message) || "?" }));
   }
   function teardownPeer(){
+    clearConnTimer();
     if (st.tx){ st.tx = false; enableTracks(false); }
     for (const id of [...st.calls.keys()]) closeCall(id);
     for (const id of [...st.audios.keys()]) dropAudio(id);
@@ -965,7 +1069,7 @@ const GW = (() => {
       ["sounds", t("lSounds"), onOff(opts.sounds)],
       ["wake", t("lScreen"), t(opts.wake ? "vWakeOn" : "vWakeOff")],
       ["lang", t("mLang"), opts.lang.toUpperCase()],
-      ["server", t("aServer"), ""], ["log", t("hLog"), "▸"],
+      ["server", t("aServer"), ""], ["diag", t("aDiag"), "▸"], ["log", t("hLog"), "▸"],
       ["help", t("aHelp"), "▸"], ["manual", t("aManual"), "▸"], ["install", t("aInstall"), "▸"],
       ["privacy", t("aPrivacy"), "▸"], ["licenses", t("aLicenses"), "▸"], ["about", t("aAbout"), "▸"]);
     return r;
@@ -1075,6 +1179,99 @@ const GW = (() => {
     try { matchMedia("(max-height:700px)").addEventListener("change", renderLcd); } catch (e) {}
   }
 
+  /* ---------- diagnòstic ---------- */
+  function serverUrl(){
+    const o = serverOpts();
+    const host = o.host || "0.peerjs.com", secure = o.host ? o.secure : true;
+    const port = o.port || (secure ? 443 : 80);
+    let path = o.path || "/"; if (!path.endsWith("/")) path += "/";
+    return (secure ? "https" : "http") + "://" + host + ":" + port + path + "peerjs/id?ts=" + Date.now();
+  }
+  async function checkServer(){
+    if (st.peer && st.peer.open && !st.peer.disconnected) return { ok:true, ms:0 };
+    const t0 = Date.now();
+    try {
+      const ctl = typeof AbortController === "function" ? new AbortController() : null;
+      const tm = setTimeout(() => { if (ctl) ctl.abort(); }, 6000);
+      const r = await fetch(serverUrl(), { cache:"no-store", signal:ctl ? ctl.signal : undefined });
+      clearTimeout(tm);
+      return { ok:r.ok, ms:Date.now() - t0 };
+    } catch (e) { return { ok:false }; }
+  }
+  async function micState(){
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return "no";
+    if (st.stream) return "on";
+    try { const p = await navigator.permissions.query({ name:"microphone" }); if (p.state === "denied") return "denied"; } catch (e) {}
+    return "pend";
+  }
+  async function peerState(call){
+    const pc = call && call.peerConnection;
+    if (!pc) return { k:"none" };
+    const ice = pc.iceConnectionState || pc.connectionState || "";
+    if (ice === "failed") return { k:"fail" };
+    if (ice !== "connected" && ice !== "completed") return { k:"wait" };
+    let relay = false, rx = 0;
+    try {
+      const rep = await pc.getStats();
+      const byId = {}; rep.forEach((v) => { byId[v.id] = v; });
+      rep.forEach((v) => {
+        if (v.type === "candidate-pair" && (v.nominated || v.selected) && v.state === "succeeded"){
+          const l = byId[v.localCandidateId], r = byId[v.remoteCandidateId];
+          if ((l && l.candidateType === "relay") || (r && r.candidateType === "relay")) relay = true;
+        }
+        if (v.type === "inbound-rtp" && (v.kind === "audio" || v.mediaType === "audio")) rx += v.bytesReceived || 0;
+      });
+    } catch (e) {}
+    return { k:relay ? "relay" : "direct", rx };
+  }
+  async function diagnose(){
+    const out = [];
+    const add = (lvl, label, txt) => out.push({ lvl, label, txt });
+    add(window.isSecureContext ? "ok" : "bad", t("dHttps"), window.isSecureContext ? location.protocol.replace(":", "") : t("dHttpsBad"));
+    const rtc = typeof window.RTCPeerConnection === "function";
+    add(rtc ? "ok" : "bad", t("dRtc"), rtc ? "RTCPeerConnection" : t("dRtcBad"));
+    const m = await micState();
+    add(m === "on" ? "ok" : m === "pend" ? "info" : "bad", t("dMic"), t({ on:"dMicOn", pend:"dMicPend", denied:"dMicDenied", no:"dMicNo" }[m]));
+    const sv = await checkServer();
+    add(sv.ok ? "ok" : "bad", t("dSrv") + " · " + (opts.server.host || "0.peerjs.com"), sv.ok ? t("dSrvOk", { ms:sv.ms || "<1" }) : t("dSrvBad"));
+    if (!st.active) add("info", t("dChan"), t("dChanOff"));
+    else if (st.members.size <= 1) add("warn", t("dChan"), t("dChanSolo", { c:st.channel }));
+    else add("ok", t("dChan"), t("dChanOk", { c:st.channel, n:st.members.size, r:t(st.role === "host" ? "dRoleHost" : "dRoleClient") }));
+    for (const id of st.members.keys()){
+      if (id === st.selfId) continue;
+      const ps = await peerState(st.calls.get(id));
+      const lvl = { direct:"ok", relay:"ok", wait:"warn", fail:"bad", none:"bad" }[ps.k];
+      let txt = t({ direct:"dPeerDirect", relay:"dPeerRelay", wait:"dPeerWait", fail:"dPeerFail", none:"dPeerNone" }[ps.k]);
+      if (ps.rx != null) txt += " · " + t("dRx", { kb:Math.round(ps.rx / 1024) });
+      add(lvl, t("dPeer", { a:aliasOf(id) }), txt);
+    }
+    const own = turnUrls();
+    add(own.length ? "ok" : "warn", t("dTurn"), (own.length ? t("dTurnOwn", { u:own[0] }) : t("dTurnPub")) + (opts.turn.relay ? t("dTurnForce") : ""));
+    const ic = st.ice;
+    add(ic ? (ic.state === "failed" ? "bad" : (ic.state === "connected" || ic.state === "completed") ? "ok" : "warn") : "info", t("dIce"),
+      ic ? t("logIce", { st:ic.state, h:ic.cand.host, x:ic.cand.srflx, r:ic.cand.relay }) : t("dIceNone"));
+    const ac = st.ctx ? st.ctx.state : "suspended";
+    add(ac === "running" ? "ok" : "warn", t("dAudio"), t(ac === "running" ? "dAudioOk" : "dAudioSusp"));
+    add("info", t("dVersion"), "guaitaWalkie " + VERSION);
+    return out;
+  }
+  function diagHtml(rows){
+    const icon = { ok:"✓", bad:"✗", warn:"!", info:"·" }, col = { ok:"var(--acid)", bad:"var(--red)", warn:"var(--amber)", info:"var(--dim)" };
+    return '<ul id="diagList" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">' + rows.map((r) =>
+      '<li data-lvl="' + r.lvl + '" style="display:flex;gap:10px;align-items:flex-start"><b style="font-family:var(--mono);width:14px;flex:none;color:' + col[r.lvl] + '">' + icon[r.lvl] +
+      '</b><span><b>' + esc(r.label) + '</b><br><span style="color:var(--dim);font-size:13px">' + esc(r.txt) + "</span></span></li>").join("") + "</ul>";
+  }
+  let diagBusy = false;
+  async function diagWin(){
+    ensureCtx();
+    const show = (body) => openWin(t("dTitle"), body, [{ label:t("dRetry"), fn:() => { diagWin(); return false; } }, { label:t("close"), pri:true }]);
+    show('<p style="color:var(--dim)">' + esc(t("dRunning")) + "</p>");
+    if (diagBusy) return;
+    diagBusy = true;
+    try { const rows = await diagnose(); if ($("ovl").classList.contains("show")) $("wBody").innerHTML = diagHtml(rows); }
+    finally { diagBusy = false; }
+  }
+
   /* ---------- accions ---------- */
   function copyLink(auto){
     const ch = sanitizeChannel(st.active ? st.channel : $("channel").value);
@@ -1087,6 +1284,7 @@ const GW = (() => {
     } catch (e) { fail(); }
   }
   const ACTIONS = {
+    diag:diagWin,
     connect, disconnect, copylink:() => copyLink(false), copyauto:() => copyLink(true), pttkey:keyWin,
     manual:() => { location.href = "HLP%20guaitaWalkie-ajuda.html"; },
     install:() => openWin(t("instTitle"), t("instIOS") + t("instOther") + t("instNote")),
@@ -1205,7 +1403,7 @@ const GW = (() => {
     }
   }
 
-  return { VERSION, I18N, opts, st, t, sanitizeChannel, validChannel, hostId, cleanAlias, randomChannel, callTargets, validRoster, keyMatches, keyLabel, autoParam, SKINS, applySkin, softKey,
+  return { VERSION, I18N, opts, st, t, diagnose, CFG, iceConfig, sanitizeChannel, validChannel, hostId, cleanAlias, randomChannel, callTargets, validRoster, keyMatches, keyLabel, autoParam, SKINS, applySkin, softKey,
            connect, disconnect, setTx, run, applyLang, serverOpts, init };
 })();
 window.GW = GW;
