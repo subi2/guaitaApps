@@ -1,0 +1,85 @@
+<!--
+  Guaita Apps - Suite d'eines autònomes per a arquitectura, BIM i documentació.
+  Copyright (c) 2026 Jordi Subirós
+  GNU Affero General Public License v3.0
+  See LICENSE file for details
+-->
+<!DOCTYPE html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>guaitaWalkie — Manual d'ús</title><link rel="icon" href="icones/favicon.svg"><style>*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:20px}
+:root{--bg:#0b0d0a;--bg2:#12150f;--ink:#eef2e6;--mut:#9aa38c;--line:#262b20;--accent:#C6FF00;--accent-2:#FF2ECC;--accent-3:#00E5FF;--accent-4:#FFE500;--sans:"Space Grotesk","Segoe UI",system-ui,-apple-system,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:40px 40px;color:var(--ink);font:17px/1.6 var(--sans)}
+a{color:var(--accent)}code,kbd{font-family:var(--mono);font-size:.9em}kbd{border:1px solid var(--mut);border-bottom-width:3px;border-radius:6px;padding:0 7px;background:var(--bg2)}
+.wrap{max-width:1020px;margin:0 auto;padding:0 22px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.12em}.brand small{font:500 12px var(--mono);color:var(--mut);letter-spacing:.06em;text-transform:lowercase}
+.cells{display:grid;grid-template-columns:repeat(2,13px);gap:3px}.cells span{width:13px;height:13px;border-radius:2px}
+.cells span:nth-child(1){background:var(--accent)}.cells span:nth-child(2){background:var(--accent-2)}.cells span:nth-child(3){background:var(--accent-3)}.cells span:nth-child(4){background:var(--accent-4)}
+.fb .cells{grid-template-columns:repeat(2,6px);gap:2px}.fb .cells span{width:6px;height:6px;border-radius:1px}
+header.hero{padding:40px 0 28px;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;font:500 12px var(--mono);color:var(--bg);background:var(--accent);padding:2px 10px;border-radius:99px;margin:22px 0 12px}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin:0 0 12px}.lead{color:var(--mut);max-width:60ch;font-size:19px}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:36px;padding:32px 22px}
+nav.toc{position:sticky;top:20px;align-self:start;display:flex;flex-direction:column;gap:2px;font-size:15px}
+nav.toc a{color:var(--mut);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line)}nav.toc a.on,nav.toc a:hover{color:var(--accent);border-color:var(--accent)}
+@media(max-width:800px){.layout{grid-template-columns:minmax(0,1fr)}nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}nav.toc a{border:1px solid var(--line);border-radius:99px}}
+section{padding:6px 0 26px}h2{font:500 12px var(--mono);color:var(--accent);margin:0 0 4px;text-transform:uppercase;letter-spacing:.08em}.st{font-size:28px;font-weight:700;line-height:1.15;margin:0 0 12px}
+.note{border-left:4px solid var(--accent-3);background:var(--bg2);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}.note.warn{border-color:var(--accent-4)}.note.stop{border-color:var(--accent-2)}
+ol.steps{padding-left:22px}ol.steps li{margin:6px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px}.card h3{margin:0 0 6px;font-size:18px}.card p{margin:0;color:var(--mut);font-size:16px}
+table.tbl{width:100%;border-collapse:collapse;font-size:16px}.tbl th,.tbl td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tbl th{font:500 12px var(--mono);color:var(--mut)}
+.pill{display:inline-block;border-radius:8px;padding:0 10px;color:#fff;font-weight:700;font-size:15px}
+details{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}summary{cursor:pointer;font-weight:700}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut);font-size:14px}footer .fb{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink);letter-spacing:.1em;margin-bottom:10px}
+.btn{display:inline-block;background:var(--accent);color:var(--bg);font-weight:700;text-decoration:none;padding:12px 22px;border-radius:12px;margin:6px 8px 6px 0}.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--mut)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style></head><body><header class="hero"><div class="wrap"><div class="brand"><span class="cells"><span></span><span></span><span></span><span></span></span>GUAITA<small>guaitaWalkie</small></div><span class="tag">Manual d'ús · v0.2.0</span><h1>guaitaWalkie</h1><p class="lead">Un walkie-talkie al navegador: entra en un canal, mantén premut i parla. Funciona amb iPhone, iPad, Android i ordinador.</p><p><a class="btn" href="guaitaWalkie.html">Obre l'app</a></p></div></header><div class="wrap layout"><nav class="toc" aria-label="Índex"><a href="#inici">Primers passos</a><a href="#canal">Canals</a><a href="#parlar">Parlar</a><a href="#tecla">Tecla de parla</a><a href="#accio">Botó d'Acció</a><a href="#menus">Menús</a><a href="#instal">Instal·lar-la</a><a href="#limits">Limitacions</a><a href="#privadesa">Privadesa i llicències</a><a href="#faq">Preguntes freqüents</a></nav><main>
+<section id="inici"><h2>Primers passos</h2><div class="st">Parla en menys d'un minut</div>
+<ol class="steps"><li>Obre l'app per <b>https</b> (per exemple, des de GitHub Pages). Sense https el navegador no deixa fer servir el micròfon.</li><li>Escriu el teu <b>àlies</b>. El <b>canal</b> ja surt omplert amb un nom aleatori; pots deixar-lo o escriure'n un.</li><li>Toca <b>Connecta</b> i accepta el permís del micròfon.</li><li>Comparteix el canal amb <b>Canal ▸ Copia l'enllaç del canal</b> i envia'l a qui vulguis.</li><li>Mantén premut el botó rodó <b>PARLA</b> mentre parles i deixa'l anar en acabar.</li></ol>
+<div class="note">L'àudio va directament entre els dispositius i no es grava enlloc.</div></section>
+<section id="canal"><h2>Canals</h2><div class="st">Qui és al canal i com s'hi entra</div>
+<p>Un canal és un nom de 3 a 32 caràcters (lletres, xifres i guions). Les majúscules, els accents i els espais es converteixen automàticament: <code>Sala Nord</code> passa a ser <code>sala-nord</code>.</p>
+<p>El primer que entra al canal en fa d'<b>amfitrió</b>: és qui presenta els altres. La veu, però, va directament entre tots els membres. Si l'amfitrió surt, els altres es reorganitzen sols en un o dos segons i un d'ells passa a fer d'amfitrió.</p>
+<p>A <b>Al canal</b> veus la llista de membres; el punt vermell indica qui parla. El <b>Registre</b> anota entrades, sortides i errors de connexió.</p>
+<table class="tbl"><tr><th>Enllaç</th><th>Què fa</th></tr><tr><td><code>…/guaitaWalkie.html?canal=abc-123-xyz</code></td><td>Obre l'app amb el canal ja escrit. Cal tocar Connecta.</td></tr><tr><td><code>…?canal=abc-123-xyz&amp;auto=1</code></td><td>Es connecta sol en obrir-se. El crees amb <b>Canal ▸ Copia l'enllaç amb connexió automàtica</b>.</td></tr></table></section>
+<section id="parlar"><h2>Parlar</h2><div class="st">Com un walkie de debò</div>
+<p>Només es transmet mentre prems el botó: la resta del temps el micròfon està silenciat. En començar sents un clic, i quan algú altre deixa de parlar sents el so de final.</p>
+<div class="cards"><div class="card"><h3>Mantenir premut</h3><p>Mode per defecte. Parles mentre tens el dit (o la tecla) a sobre.</p></div><div class="card"><h3>Toc per començar / acabar</h3><p>Un toc obre el micròfon i un altre el tanca. Útil per a missatges llargs. Es tria a <b>Opcions ▸ Mode de parla</b>.</p></div><div class="card"><h3>Canal ocupat</h3><p>Si prems mentre algú parla, l'app t'avisa amb «Canal ocupat». Pots parlar igualment, però us trepitjareu.</p></div></div>
+<p>El vúmetre sota el botó mostra el nivell del que envies i del que reps.</p></section>
+<section id="tecla"><h2>Tecla de parla</h2><div class="st">Teclats i botons Bluetooth</div>
+<p>Per defecte, la <kbd>Espai</kbd> fa de botó de parla. A <b>Opcions ▸ Tecla de parla…</b> pots triar-ne una altra: obre la finestra i prem la tecla o el botó que vols fer servir. <b>Barra d'espai</b> la restableix.</p>
+<p>Així pots fer servir un <b>botó Bluetooth en mode teclat</b>, com un passador de diapositives, com a botó de parla real: mentre el tens premut, parles.</p>
+<div class="note warn">Els botons físics de l'iPhone (lateral, volum i botó d'Acció) no arriben a cap pàgina web: no es poden fer servir per parlar. Tampoc es poden assignar <kbd>Esc</kbd>, <kbd>Tab</kbd> ni <kbd>Retorn</kbd>.</div></section>
+<section id="accio"><h2>Botó d'Acció</h2><div class="st">Obrir el walkie amb un botó</div>
+<p>A l'iPhone 15 Pro i als iPhone 16 o posteriors, pots fer que el botó d'Acció obri guaitaWalkie ja connectat al teu canal:</p>
+<ol class="steps"><li>A l'app, <b>Canal ▸ Copia l'enllaç amb connexió automàtica</b>.</li><li>A l'app <b>Dreceres</b>, crea una drecera nova amb l'acció <b>Obrir URL</b> i enganxa-hi l'enllaç.</li><li>A <b>Configuració ▸ Botó d'Acció</b>, tria <b>Drecera</b> i selecciona la que acabes de crear.</li></ol>
+<div class="note">L'enllaç s'obre amb Safari. Per parlar, després fes servir el botó PARLA de la pantalla.</div></section>
+<section id="menus"><h2>Menús</h2><div class="st">Totes les opcions</div>
+<table class="tbl"><tr><th>Menú</th><th>Opció</th><th>Què fa</th></tr>
+<tr><td>Canal</td><td>Connecta / Desconnecta</td><td>Entra al canal o en surt i allibera el micròfon.</td></tr>
+<tr><td></td><td>Canal aleatori</td><td>Genera un nom difícil d'endevinar.</td></tr>
+<tr><td></td><td>Copia l'enllaç del canal</td><td>Copia l'adreça per compartir-la.</td></tr>
+<tr><td></td><td>Copia l'enllaç amb connexió automàtica</td><td>El mateix, amb <code>&amp;auto=1</code>.</td></tr>
+<tr><td>Opcions</td><td>Mode de parla</td><td>Mantenir premut o toc per començar / acabar.</td></tr>
+<tr><td></td><td>Tecla de parla…</td><td>Assigna la tecla o el botó Bluetooth de parla.</td></tr>
+<tr><td></td><td>Sons de walkie</td><td>Activa o desactiva els clics i el so de final.</td></tr>
+<tr><td></td><td>Mantén la pantalla encesa</td><td>Evita que la pantalla s'apagui mentre estàs connectat.</td></tr>
+<tr><td></td><td>Servidor de connexió…</td><td>Fes servir un servidor PeerJS propi. Tots els membres del canal han de fer servir el mateix.</td></tr>
+<tr><td>Idioma</td><td>Català / English</td><td>Idioma de la interfície.</td></tr>
+<tr><td>Ajuda</td><td>Com funciona, Manual d'ús, Instal·la l'app, Privadesa, Llicències, Quant a</td><td>Informació i aquest manual.</td></tr></table></section>
+<section id="instal"><h2>Instal·lar-la</h2><div class="st">A la pantalla d'inici</div>
+<ul><li><b>iPhone / iPad (Safari):</b> toca <b>Comparteix</b> ▸ <b>Afegeix a la pantalla d'inici</b> ▸ <b>Afegeix</b>.</li><li><b>Android (Chrome):</b> menú ⋮ ▸ <b>Instal·la l'app</b>.</li><li><b>Ordinador (Chrome / Edge):</b> icona d'instal·lar a la barra d'adreces.</li></ul>
+<p>Un cop instal·lada s'obre a pantalla completa. L'app s'obre sense connexió, però per parlar cal internet.</p></section>
+<section id="limits"><h2>Limitacions</h2><div class="st">El que una web no pot fer</div>
+<div class="note stop">Amb la <b>pantalla bloquejada</b> o l'app en <b>segon pla</b>, el navegador atura el micròfon i la recepció. En aquest cas l'app deixa de transmetre automàticament.</div>
+<ul><li><b>iPad en Split View:</b> funciona mentre la finestra de guaitaWalkie sigui visible. Si l'amagues (Slide Over fora de pantalla) es talla.</li><li><b>Altres apps d'àudio:</b> si una altra app fa servir el micròfon (videotrucades, gravadores), una de les dues el perdrà.</li><li><b>Grups:</b> pensada per a grups petits, fins a 6–8 persones.</li><li><b>Xarxes restrictives:</b> algunes xarxes corporatives o d'operadors mòbils no deixen connectar directament; aleshores l'àudio passa per un servidor de relleu.</li></ul></section>
+<section id="privadesa"><h2>Privadesa i llicències</h2><div class="st">Què passa amb la teva veu</div>
+<p>La veu viatja directament entre els dispositius amb WebRTC, xifrada de punta a punta (DTLS-SRTP). No es grava ni es desa enlloc. Les preferències (àlies, canal, opcions, tecla) es desen només en aquest navegador.</p>
+<p>Per trobar-se, els dispositius fan servir el <b>servidor públic de PeerJS</b> (<code>0.peerjs.com</code>), un servei gratuït de tercers sense garantia de disponibilitat. Veu els identificadors de connexió i les adreces IP, però no l'àudio. Si una xarxa no permet la connexió directa, l'àudio xifrat pot passar pels servidors de relleu (TURN) de PeerJS, que no el poden desxifrar.</p>
+<div class="note warn">Qualsevol persona que conegui el nom del canal hi pot entrar. Fes servir canals aleatoris i no comparteixis l'enllaç en llocs públics.</div>
+<p><b>guaitaWalkie</b> — © 2026 SBS BiM Consulting, Jordi Subirós. Llicència GNU AGPL-3.0-only.<br><b>PeerJS 1.5.5</b> (inclòs dins del fitxer) — © 2015 Michelle Bu and Eric Zhang. Llicència MIT.</p></section>
+<section id="faq"><h2>Preguntes freqüents</h2><div class="st">Preguntes freqüents</div>
+<details><summary>Diu «No es pot contactar amb el servidor de connexió».</summary><p>El servidor públic de PeerJS no respon o la xarxa el bloqueja. L'app ho torna a provar sola cada pocs segons. Si passa sovint, pots configurar un servidor propi a <b>Opcions ▸ Servidor de connexió…</b>.</p></details>
+<details><summary>No sento res tot i que l'altre diu que parla.</summary><p>Comprova el volum del dispositiu i que l'app és en primer pla. A l'iPhone, prova de tocar la pantalla un cop per activar l'àudio.</p></details>
+<details><summary>Diu «No s'ha pogut obrir el micròfon».</summary><p>Has denegat el permís o l'app no s'ha obert per https. Revisa els permisos del navegador per a aquest lloc.</p></details>
+<details><summary>Puc fer servir el botó lateral o el de volum per parlar?</summary><p>No des d'una web: el sistema no els hi fa arribar. Fes servir la pantalla o un botó Bluetooth en mode teclat (vegeu <a href="#tecla">Tecla de parla</a>).</p></details>
+</section></main></div><footer><div class="wrap"><div class="fb"><span class="cells"><span></span><span></span><span></span><span></span></span>GUAITA <small>guaitaWalkie</small></div>
+<p>SBS BIM Consulting 2026</p>
+<p>Guaita Apps es distribueix «tal com és», sense cap garantia. Les eines estan pensades desde la recerca i com a suport tècnic i educatiu; la verificació dels resultats i la responsabilitat derivada del seu ús recauen únicament sobre l'usuari final.</p></div></footer><script>{const L=[...document.querySelectorAll("nav.toc a")],S=L.map(a=>document.querySelector(a.getAttribute("href")));const f=()=>{let c=0;S.forEach((s,i)=>{if(s.getBoundingClientRect().top<140)c=i});L.forEach((a,i)=>a.classList.toggle("on",i===c))};addEventListener("scroll",f,{passive:true});f()}</script></body></html>

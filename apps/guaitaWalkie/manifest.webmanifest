@@ -1,0 +1,17 @@
+{
+  "name": "guaitaWalkie",
+  "short_name": "guaitaWalkie",
+  "description": "Walkie-talkie web: prem per parlar amb el mòbil, la tauleta o l'ordinador.",
+  "lang": "ca",
+  "start_url": "./guaitaWalkie.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0d0a",
+  "theme_color": "#0b0d0a",
+  "icons": [
+    { "src": "icones/icona-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icones/icona-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icones/icona-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
