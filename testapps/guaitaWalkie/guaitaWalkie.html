@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  guaitaWalkie 0.5.0 — walkie-talkie web (prémer per parlar) sobre WebRTC
+  guaitaWalkie 0.5.1 — walkie-talkie web (prémer per parlar) sobre WebRTC
   Copyright (C) 2026 SBS BiM Consulting, Jordi Subirós
   SPDX-License-Identifier: AGPL-3.0-only
 
@@ -96,7 +96,13 @@ input[type=text]:focus{outline:none;border-color:var(--acid)}
 .lcdCh{display:flex;align-items:baseline;gap:10px;margin-top:2px;min-width:0}
 .lcdCh span{font-size:13px;font-weight:600}
 #lcdChan{font-size:clamp(20px,min(8vw,4dvh),30px);font-weight:600;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#who{font-size:13px;font-weight:600;min-height:18px;text-transform:uppercase}
+.lcdWho{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:18px}
+#who{font-size:13px;font-weight:600;text-transform:uppercase;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lcdTrx{flex:none;font-size:11px;font-weight:700;letter-spacing:.08em;padding:1px 6px;border-radius:3px;background:#1d2414;color:#c5d39b}
+#lcdTrx:empty{display:none}
+body[data-layout=w] #lcdTrx{background:var(--lcdInk);color:var(--lcdBg)}
+#lcdTrx.tx{animation:trxBlink .8s steps(2,start) infinite}
+@keyframes trxBlink{to{opacity:.35}}
 /* VU analògic */
 .vuBox{align-self:center;width:min(100%,calc(25dvh * 1.6 + 18px));box-sizing:border-box;background:#000;border-radius:16px;padding:9px;box-shadow:0 0 0 1px var(--line),0 10px 22px #0008}
 #vuSvg{display:block;width:100%;height:auto}
@@ -151,18 +157,20 @@ body[data-skin=contrast]{--shell:#ffffff;--ink:#000;--frame:#000;--lcdBg:#000;--
 .antenna,.sideBtn,.shTop,.softkeys,#lcdList,#lcdListHead,#lcdFoot,#lcdEdit,#ledVu{display:none}
 .lcdRow{display:contents}
 /* VU de LEDs vertical (walkie) i LED de l'antena */
-body[data-layout=w] .lcdRow{display:flex;gap:9px;align-items:stretch}
-body[data-layout=w] .lcdRow .lcdBox{flex:1;min-width:0}
-body[data-layout=w] #ledVu{display:flex;flex-direction:column-reverse;justify-content:space-between;padding:6px 0;width:12px;flex:none}
-#ledVu i{display:block;width:10px;height:10px;border-radius:50%;background:var(--dot);box-shadow:inset 0 1px 2px #000a,0 1px 0 #ffffff30;transition:background .06s,box-shadow .06s}
-#ledVu i.on{background:#43e82f;box-shadow:0 0 6px #43e82f,inset 0 -1px 2px #0004}
-#ledVu i.on.m{background:#ffc400;box-shadow:0 0 6px #ffc400,inset 0 -1px 2px #0004}
-#ledVu i.on.h{background:#ff3b2e;box-shadow:0 0 7px #ff3b2e,inset 0 -1px 2px #0004}
+body[data-layout=w] .lcdRow{display:block}
+/* VU de segments dins la pantalla LCD (columna esquerra) */
+body[data-layout=w] #lcd{position:relative;padding-left:30px!important}
+body[data-layout=w] #ledVu{display:flex;flex-direction:column-reverse;justify-content:space-between;position:absolute;left:9px;top:9px;bottom:9px;width:13px}
+#ledVu i{display:block;width:13px;height:6px;border-radius:1px;background:var(--lcdInk);opacity:.12;transition:opacity .05s}
+#ledVu i.on{opacity:1}
+#ledVu i.m{height:6px}
+#ledVu i.h{height:8px;border-radius:2px}
 body[data-layout=w] .vuBox{display:none!important}
 #antLed{display:block;position:absolute;left:50%;top:5px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#1b2a17;box-shadow:inset 0 1px 2px #000c}
-body[data-conn=on] #antLed{background:#43e82f;animation:antBlink 2.4s ease-in-out infinite}
-@keyframes antBlink{0%,100%{opacity:.25;box-shadow:0 0 2px #43e82f}50%{opacity:1;box-shadow:0 0 10px #43e82f,0 0 18px #43e82f99}}
-@media (prefers-reduced-motion:reduce){ body[data-conn=on] #antLed{animation:none;box-shadow:0 0 8px #43e82f} }
+body[data-conn=on] #antLed{animation:antStrobe 1.6s linear infinite}
+/* estroboscòpic: dos flaixos secs i apagat, sense transicions */
+@keyframes antStrobe{0%,5%{background:#7dff5c;box-shadow:0 0 10px #43e82f,0 0 22px #43e82fcc}5.01%,11%{background:#1b2a17;box-shadow:inset 0 1px 2px #000c}11.01%,16%{background:#7dff5c;box-shadow:0 0 10px #43e82f,0 0 22px #43e82fcc}16.01%,100%{background:#1b2a17;box-shadow:inset 0 1px 2px #000c}}
+@media (prefers-reduced-motion:reduce){ body[data-conn=on] #antLed{animation:none;background:#43e82f;box-shadow:0 0 8px #43e82f} }
 body[data-layout=a] .shell{display:contents}
 /* ===== Disseny walkie (B i C) ===== */
 body[data-layout=w] header{display:none}
@@ -185,7 +193,7 @@ body[data-layout=w] #setup,body[data-layout=w] #members{display:none!important}
 body[data-layout=w] .lcdBox{background:var(--frame);border:0;border-radius:18px;padding:8px;position:relative}
 body[data-layout=w] #lcd{height:var(--lcdH,150px);box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:var(--lcdBg);color:var(--lcdInk);box-shadow:var(--lcdGlow)}
 body[data-layout=w] #lcdFoot{display:flex;justify-content:space-between;gap:6px;margin-top:auto;font-size:11px;font-weight:600;border-top:1px dashed currentColor;padding-top:3px;opacity:.85;text-transform:uppercase;white-space:nowrap;overflow:hidden}
-body[data-layout=w][data-scr=list] #lcd>.lcdTop,body[data-layout=w][data-scr=list] .lcdCh,body[data-layout=w][data-scr=list] #who{display:none}
+body[data-layout=w][data-scr=list] #lcd>.lcdTop,body[data-layout=w][data-scr=list] .lcdCh,body[data-layout=w][data-scr=list] .lcdWho{display:none}
 body[data-layout=w][data-scr=list] #lcdListHead{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.08em;margin-bottom:3px;text-transform:uppercase}
 body[data-layout=w][data-scr=list] #lcdList{display:block;list-style:none;margin:0;padding:0}
 body[data-layout=w][data-scr=list] #lcdFoot{display:none}
@@ -247,6 +255,11 @@ body:not(.joined) .pttZone{min-height:0}
       <button data-act="mode-toggle" data-i18n="aToggle">Toc per començar / acabar</button>
       <hr style="border:0;border-top:1px solid var(--line);margin:6px 14px 6px 28px">
       <button data-act="pttkey"><span data-i18n="aPttKey">Tecla de parla…</span><span class="kbd" id="keyCap"></span></button>
+      <div class="sub" data-i18n="lVuSens">Sensibilitat VU</div>
+      <button data-act="vusens-1" data-i18n="vSens1">baixa</button>
+      <button data-act="vusens-2" data-i18n="vSens2">mitjana</button>
+      <button data-act="vusens-3" data-i18n="vSens3">alta</button>
+      <hr style="border:0;border-top:1px solid var(--line);margin:6px 14px 6px 28px">
       <button data-act="sounds" data-i18n="aSounds">Sons de walkie</button>
       <button data-act="wake" data-i18n="aWake">Mantén la pantalla encesa</button>
       <button data-act="server" data-i18n="aServer">Servidor de connexió…</button>
@@ -292,11 +305,11 @@ body:not(.joined) .pttZone{min-height:0}
 
 
   <div class="lcdRow">
-  <div id="ledVu" aria-hidden="true"></div>
   <div class="lcdBox"><div id="lcd" data-s="idle" role="status" aria-live="polite">
+    <div id="ledVu" aria-hidden="true"></div>
     <div class="lcdTop"><span id="lcdState"></span><span id="lcdCount"></span><span id="lcdRole"></span></div>
     <div class="lcdCh"><span>CH</span><b id="lcdChan">—</b></div>
-    <div id="who"></div>
+    <div class="lcdWho"><span id="who"></span><b id="lcdTrx"></b></div>
     <div id="lcdListHead"><span id="lcdListTitle"></span><span id="lcdListPos"></span></div>
     <ul id="lcdList"></ul>
     <div id="lcdFoot"><span id="footAlias"></span><span id="footMode"></span><span id="footKey"></span></div>
@@ -346,9 +359,9 @@ body:not(.joined) .pttZone{min-height:0}
 </script>
 <script>
 "use strict";
-/* guaitaWalkie 0.5.0 — SPDX-License-Identifier: AGPL-3.0-only — © 2026 SBS BiM Consulting, Jordi Subirós */
+/* guaitaWalkie 0.5.1 — SPDX-License-Identifier: AGPL-3.0-only — © 2026 SBS BiM Consulting, Jordi Subirós */
 const GW = (() => {
-  const VERSION = "0.5.0";
+  const VERSION = "0.5.1";
   const PREFIX = "guaitawalkie-";
   const STORE = "guaitaWalkie.v1";
   /* aspectes: A = pantalla app (v0.3); B i C = disseny walkie */
@@ -377,7 +390,7 @@ const GW = (() => {
       instOther:"<p><b>Android (Chrome):</b> menú ⋮ ▸ <b>Instal·la l'app</b>.</p><p><b>Ordinador (Chrome / Edge):</b> icona d'instal·lar a la barra d'adreces.</p>",
       instNote:"<p>Cal obrir-la per <b>https</b>. Un cop instal·lada s'obre a pantalla completa; per parlar cal connexió a internet.</p>", aPrivacy:"Privadesa", aLicenses:"Llicències", aAbout:"Quant a guaitaWalkie",
       lAlias:"Àlies", lChannel:"Canal", ptt:"PARLA", pttTx:"EN LÍNIA", pttW:"PREM PER PARLAR", pttOff:"CONNECTA PRIMER",
-      lAspect:"Aspecte", lMode:"Mode", lKey:"Tecla", lSounds:"Sons", lScreen:"Pantalla", vOn:"sí", vOff:"no", vHold:"premut", vToggle:"toc", vWakeOn:"encesa", vWakeOff:"auto",
+      lAspect:"Aspecte", lVuSens:"Sensibilitat VU", vSens1:"baixa", vSens2:"mitjana", vSens3:"alta", lMode:"Mode", lKey:"Tecla", lSounds:"Sons", lScreen:"Pantalla", vOn:"sí", vOff:"no", vHold:"premut", vToggle:"toc", vWakeOn:"encesa", vWakeOff:"auto",
       sidePtt:"Parla (botó lateral)", skMenu:"Menú", skUp:"Amunt", skDown:"Avall", skOk:"D'acord", lcdCfg:"Configuració", lcdOff:"○ Desconnectat",
       editHint:"Retorn desa · Esc cancel·la",
       aDiag:"Diagnòstic", dTitle:"Diagnòstic de connexió", dRetry:"Torna a comprovar", dRunning:"Comprovant…",
@@ -437,7 +450,7 @@ const GW = (() => {
       instOther:"<p><b>Android (Chrome):</b> menu ⋮ ▸ <b>Install app</b>.</p><p><b>Computer (Chrome / Edge):</b> install icon in the address bar.</p>",
       instNote:"<p>It must be opened over <b>https</b>. Once installed it opens full screen; talking needs an internet connection.</p>", aPrivacy:"Privacy", aLicenses:"Licences", aAbout:"About guaitaWalkie",
       lAlias:"Alias", lChannel:"Channel", ptt:"TALK", pttTx:"ON AIR", pttW:"PUSH TO TALK", pttOff:"CONNECT FIRST",
-      lAspect:"Look", lMode:"Mode", lKey:"Key", lSounds:"Sounds", lScreen:"Screen", vOn:"on", vOff:"off", vHold:"hold", vToggle:"tap", vWakeOn:"on", vWakeOff:"auto",
+      lAspect:"Look", lVuSens:"VU sensitivity", vSens1:"low", vSens2:"medium", vSens3:"high", lMode:"Mode", lKey:"Key", lSounds:"Sounds", lScreen:"Screen", vOn:"on", vOff:"off", vHold:"hold", vToggle:"tap", vWakeOn:"on", vWakeOff:"auto",
       sidePtt:"Talk (side button)", skMenu:"Menu", skUp:"Up", skDown:"Down", skOk:"OK", lcdCfg:"Settings", lcdOff:"○ Disconnected",
       editHint:"Enter saves · Esc cancels",
       aDiag:"Diagnostics", dTitle:"Connection diagnostics", dRetry:"Check again", dRunning:"Checking…",
@@ -486,7 +499,7 @@ const GW = (() => {
   };
 
   /* ---------- estat ---------- */
-  const opts = { lang:"ca", alias:"", channel:"", mode:"hold", sounds:true, wake:true, pttKey:{ code:"Space", key:" " }, skin:"magenta", server:{host:"",port:"",path:"",secure:true}, turn:{urls:"",user:"",pass:"",relay:false} };
+  const opts = { lang:"ca", alias:"", channel:"", mode:"hold", sounds:true, wake:true, vuSens:2, pttKey:{ code:"Space", key:" " }, skin:"magenta", server:{host:"",port:"",path:"",secure:true}, turn:{urls:"",user:"",pass:"",relay:false} };
   const st = {
     active:false, peer:null, role:null, selfId:null, channel:"", alias:"",
     hostConn:null, conns:new Map(), members:new Map(), calls:new Map(), audios:new Map(),
@@ -568,6 +581,7 @@ const GW = (() => {
         if (o.mode === "hold" || o.mode === "toggle") opts.mode = o.mode;
         if (typeof o.sounds === "boolean") opts.sounds = o.sounds;
         if (typeof o.wake === "boolean") opts.wake = o.wake;
+        if (o.vuSens === 1 || o.vuSens === 2 || o.vuSens === 3) opts.vuSens = o.vuSens;
         if (typeof o.skin === "string" && SKINS[o.skin]) opts.skin = o.skin;
         if (o.pttKey && typeof o.pttKey.code === "string" && typeof o.pttKey.key === "string")
           opts.pttKey = { code:o.pttKey.code.slice(0, 40), key:o.pttKey.key.slice(0, 40) };
@@ -628,6 +642,7 @@ const GW = (() => {
     q("mode-hold").forEach((b) => b.classList.toggle("on", opts.mode === "hold"));
     q("mode-toggle").forEach((b) => b.classList.toggle("on", opts.mode === "toggle"));
     q("sounds").forEach((b) => b.classList.toggle("on", opts.sounds));
+    [1, 2, 3].forEach((n) => q("vusens-" + n).forEach((b) => b.classList.toggle("on", opts.vuSens === n)));
     q("wake").forEach((b) => b.classList.toggle("on", opts.wake));
     q("lang-ca").forEach((b) => b.classList.toggle("on", opts.lang === "ca"));
     document.querySelectorAll("[data-act^='skin:']").forEach((b) => b.classList.toggle("on", b.dataset.act === "skin:" + opts.skin));
@@ -668,7 +683,9 @@ const GW = (() => {
     $("pttLbl").textContent = t(st.tx ? "pttTx" : (W ? (st.statusKey === "sConnected" ? "pttW" : "pttOff") : "ptt"));
     $("sidePtt").classList.toggle("tx", st.tx);
     const dir = st.tx ? "tx" : (others.length ? "rx" : "");
-    const lbl = $("vuDir"), lamp = $("vuLamp");
+    const lbl = $("vuDir"), lamp = $("vuLamp"), trx = $("lcdTrx");
+    trx.textContent = dir ? t(dir === "tx" ? "vuTx" : "vuRx") : "";
+    trx.className = dir;
     lbl.textContent = dir ? t(dir === "tx" ? "vuTx" : "vuRx") : "";
     lbl.setAttribute("fill", dir === "tx" ? "#b3261e" : "#2f6e12");
     lamp.setAttribute("fill", dir === "tx" ? "#ff3b2e" : dir === "rx" ? "#3fae1f" : "#5a3d22");
@@ -836,15 +853,18 @@ const GW = (() => {
   /* VU analògic: agulla de -46° (repòs) a +46° (fons d'escala), amb inèrcia */
   const VU_MIN = -46, VU_MAX = 46;
   let vuPos = 0;
-  function vuAngle(level){ return VU_MIN + Math.min(1, Math.max(0, level) * 1.6) * (VU_MAX - VU_MIN); }
+  function vuAngle(level){ return VU_MIN + vuScale(level) * (VU_MAX - VU_MIN); }
   const LED_N = 12;
   function buildLedVu(){
     const box = $("ledVu"); if (!box) return; box.textContent = "";
     for (let i = 0; i < LED_N; i++){ const d = document.createElement("i"); if (i >= LED_N - 2) d.className = "h"; else if (i >= LED_N - 5) d.className = "m"; box.appendChild(d); }
   }
+  /* sensibilitat del VU: baixa, mitjana, alta (corba arrel quadrada per veure la veu baixa) */
+  const VU_GAIN = { 1:1.3, 2:2.2, 3:3.6 };
+  function vuScale(level){ return Math.min(1, Math.sqrt(Math.max(0, level)) * VU_GAIN[opts.vuSens || 2] * 0.55); }
   function setLeds(level){
     const box = $("ledVu"); if (!box) return;
-    const n = Math.round(Math.min(1, Math.max(0, level) * 1.6) * LED_N), ds = box.children;
+    const n = Math.round(vuScale(level) * LED_N), ds = box.children;
     for (let i = 0; i < ds.length; i++) ds[i].classList.toggle("on", i < n);
     box.dataset.n = n;
   }
@@ -1211,6 +1231,7 @@ const GW = (() => {
       ["skin", t("lAspect"), skinName(opts.skin) + " ▸"],
       ["mode", t("lMode"), t(opts.mode === "hold" ? "vHold" : "vToggle")],
       ["pttkey", t("lKey"), keyLabel(opts.pttKey)],
+      ["vusens", t("lVuSens"), t("vSens" + opts.vuSens)],
       ["sounds", t("lSounds"), onOff(opts.sounds)],
       ["wake", t("lScreen"), t(opts.wake ? "vWakeOn" : "vWakeOff")],
       ["lang", t("mLang"), opts.lang.toUpperCase()],
@@ -1315,6 +1336,7 @@ const GW = (() => {
     if (key === "skin"){ st.scr = "skin"; st.ssel = Math.max(0, SKIN_KEYS.indexOf(opts.skin)); renderLcd(); return; }
     if (key.indexOf("skin:") === 0){ st.scr = "config"; applySkin(key.slice(5)); return; }
     if (key === "mode"){ run(opts.mode === "hold" ? "mode-toggle" : "mode-hold"); renderLcd(); return; }
+    if (key === "vusens"){ run("vusens-" + (opts.vuSens % 3 + 1)); renderLcd(); return; }
     if (key === "lang"){ run(opts.lang === "ca" ? "lang-en" : "lang-ca"); return; }
     if (key === "log"){ openWin(t("hLog"), '<pre style="white-space:pre-wrap;font:12px var(--mono);margin:0">' + esc($("log").textContent || "—") + "</pre>"); return; }
     if (key === "connect" || key === "disconnect") st.scr = "main";
@@ -1470,6 +1492,9 @@ const GW = (() => {
     manual:() => { location.href = "HLP%20guaitaWalkie-ajuda.html"; },
     install:() => openWin(t("instTitle"), t("instIOS") + t("instOther") + t("instNote")),
     random:() => { if (!st.active){ $("channel").value = randomChannel(); opts.channel = $("channel").value; save(); showChan(); renderLcd(); } },
+    "vusens-1":() => { opts.vuSens = 1; save(); refreshMenu(); },
+    "vusens-2":() => { opts.vuSens = 2; save(); refreshMenu(); },
+    "vusens-3":() => { opts.vuSens = 3; save(); refreshMenu(); },
     "mode-hold":() => { setTx(false); opts.mode = "hold"; save(); applyLang(); },
     "mode-toggle":() => { setTx(false); opts.mode = "toggle"; save(); applyLang(); },
     sounds:() => { opts.sounds = !opts.sounds; save(); refreshMenu(); },
@@ -1589,7 +1614,7 @@ const GW = (() => {
     }
   }
 
-  return { VERSION, I18N, opts, st, t, diagnose, resumeAudios, setLeds, rxLevelNow, CFG, iceConfig, parseIceBlock, parseChan, chanCanon, chanKey, chanLabel, chanQuery, sanitizeChannel, validChannel, hostId, cleanAlias, randomChannel, callTargets, validRoster, keyMatches, keyLabel, autoParam, SKINS, applySkin, softKey,
+  return { VERSION, I18N, opts, st, t, diagnose, resumeAudios, setLeds, vuScale, rxLevelNow, CFG, iceConfig, parseIceBlock, parseChan, chanCanon, chanKey, chanLabel, chanQuery, sanitizeChannel, validChannel, hostId, cleanAlias, randomChannel, callTargets, validRoster, keyMatches, keyLabel, autoParam, SKINS, applySkin, softKey,
            connect, disconnect, setTx, run, applyLang, serverOpts, init };
 })();
 window.GW = GW;
