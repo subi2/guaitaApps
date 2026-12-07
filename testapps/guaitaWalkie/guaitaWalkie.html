@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  guaitaWalkie 0.4.2 — walkie-talkie web (prémer per parlar) sobre WebRTC
+  guaitaWalkie 0.4.3 — walkie-talkie web (prémer per parlar) sobre WebRTC
   Copyright (C) 2026 SBS BiM Consulting, Jordi Subirós
   SPDX-License-Identifier: AGPL-3.0-only
 
@@ -319,9 +319,9 @@ body:not(.joined) .pttZone{min-height:0}
 </script>
 <script>
 "use strict";
-/* guaitaWalkie 0.4.2 — SPDX-License-Identifier: AGPL-3.0-only — © 2026 SBS BiM Consulting, Jordi Subirós */
+/* guaitaWalkie 0.4.3 — SPDX-License-Identifier: AGPL-3.0-only — © 2026 SBS BiM Consulting, Jordi Subirós */
 const GW = (() => {
-  const VERSION = "0.4.2";
+  const VERSION = "0.4.3";
   const PREFIX = "guaitawalkie-";
   const STORE = "guaitaWalkie.v1";
   /* aspectes: A = pantalla app (v0.3); B i C = disseny walkie */
@@ -364,6 +364,7 @@ const GW = (() => {
       dRx:"rebuts {kb} kB", dAudio:"So del navegador", dAudioOk:"actiu", dAudioSusp:"en pausa: toca la pantalla per activar-lo",
       dVersion:"Versió",
       srvTurn:"Servidor de relleu TURN propi (opcional)", srvTurnUrls:"URL (separades per comes), p. ex. turns:turn.exemple.cat:443?transport=tcp", srvTurnUser:"Usuari", srvTurnPass:"Contrasenya",
+      srvPaste:"Enganxa aquí la configuració del teu servei TURN (bloc iceServers) i prem Importa:", srvImport:"Importa", srvImported:"Importat: {n} URL de relleu. Revisa-ho i prem Desa.", srvImportBad:"No s'hi ha trobat cap URL turn: o turns:.", srvImportMulti:" Hi ha credencials diferents: s'ha agafat la primera.",
       srvRelay:"Força el relleu (només per provar)", srvTurnNote:"Amb 4G/5G els operadors sovint impedeixen la connexió directa: cal un relleu TURN, millor per TCP/TLS al port 443. El relleu públic de PeerJS va inclòs però no és fiable. Les dades del TURN es desen només en aquest navegador.",
       errNoHost:"No arriba a l'amfitrió: la xarxa bloqueja la connexió", logTimeout:"Temps esgotat connectant amb l'amfitrió ({s} s). Es torna a provar.",
       logIce:"Xarxa: {st} · candidats locals host {h}, srflx {x}, relay {r}", logNoRelay:"Cap candidat de relleu: el servidor TURN no respon. Configura'n un a Servidor de connexió.",
@@ -419,6 +420,7 @@ const GW = (() => {
       dRx:"{kb} kB received", dAudio:"Browser sound", dAudioOk:"active", dAudioSusp:"paused: tap the screen to enable it",
       dVersion:"Version",
       srvTurn:"Own TURN relay server (optional)", srvTurnUrls:"URLs (comma separated), e.g. turns:turn.example.com:443?transport=tcp", srvTurnUser:"Username", srvTurnPass:"Password",
+      srvPaste:"Paste your TURN service configuration here (iceServers block) and press Import:", srvImport:"Import", srvImported:"Imported: {n} relay URLs. Check them and press Save.", srvImportBad:"No turn: or turns: URL found.", srvImportMulti:" There are different credentials: the first one was used.",
       srvRelay:"Force relay (testing only)", srvTurnNote:"On 4G/5G carriers often block direct connections: a TURN relay is needed, ideally TCP/TLS on port 443. The PeerJS public relay is included but unreliable. TURN details are stored only in this browser.",
       errNoHost:"Cannot reach the host: the network blocks the connection", logTimeout:"Timed out connecting to the host ({s} s). Retrying.",
       logIce:"Network: {st} · local candidates host {h}, srflx {x}, relay {r}", logNoRelay:"No relay candidate: the TURN server does not respond. Set one up in Connection server.",
@@ -648,6 +650,8 @@ const GW = (() => {
       '<p style="color:var(--dim);font-size:12px;margin:0">' + esc(t("srvNote")) + '</p>' +
       '<hr style="border:0;border-top:1px solid var(--line);margin:4px 0;width:100%">' +
       '<b style="font-size:13px">' + esc(t("srvTurn")) + '</b>' +
+      '<label>' + esc(t("srvPaste")) + '<textarea id="tPaste" rows="3" spellcheck="false" autocapitalize="off" style="background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px var(--mono);color:var(--txt);resize:vertical"></textarea></label>' +
+      '<div class="row" style="align-items:center"><button type="button" class="btn" id="tImport">' + esc(t("srvImport")) + '</button><span id="tImpMsg" style="font-size:12px;color:var(--dim);flex:1"></span></div>' +
       '<label>' + esc(t("srvTurnUrls")) + '<input type="text" id="tUrls" value="' + esc(opts.turn.urls) + '" autocapitalize="off" spellcheck="false"></label>' +
       '<div class="row"><label>' + esc(t("srvTurnUser")) + '<input type="text" id="tUser" value="' + esc(opts.turn.user) + '" autocapitalize="off" spellcheck="false" autocomplete="off"></label>' +
       '<label>' + esc(t("srvTurnPass")) + '<input type="password" id="tPass" value="' + esc(opts.turn.pass) + '" autocomplete="off" style="background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-family:var(--mono);font-size:16px;color:var(--txt)"></label></div>' +
@@ -664,6 +668,20 @@ const GW = (() => {
           opts.turn.user = $("tUser").value.slice(0, 200);
           opts.turn.pass = $("tPass").value.slice(0, 200);
           opts.turn.relay = $("tRelay").checked; save(); } }]);
+    wireImport();
+  }
+  function wireImport(){
+    const b = $("tImport"); if (!b) return;
+    b.addEventListener("click", () => {
+      const r = parseIceBlock($("tPaste").value), msg = $("tImpMsg");
+      if (!r.urls.length){ msg.textContent = t("srvImportBad"); msg.style.color = "var(--red)"; return; }
+      $("tUrls").value = r.urls.join(", ");
+      if (r.user) $("tUser").value = r.user;
+      if (r.pass) $("tPass").value = r.pass;
+      $("tPaste").value = "";
+      msg.style.color = "var(--acid)";
+      msg.textContent = t("srvImported", { n:r.urls.length }) + (r.multi ? t("srvImportMulti") : "");
+    });
   }
   let keyCapture = null;
   function keyWin(){
@@ -699,6 +717,19 @@ const GW = (() => {
   /* ICE: STUN públics + relleu públic de PeerJS + relleu TURN propi opcional */
   function turnUrls(){
     return String(opts.turn.urls || "").split(/[\s,;]+/).map((u) => u.trim()).filter((u) => /^(turns?|stun):[^\s]+$/i.test(u)).slice(0, 6);
+  }
+  /* Llegeix un bloc iceServers enganxat (JS o JSON) sense executar-lo: només expressions regulars */
+  function parseIceBlock(txt){
+    txt = String(txt || "").slice(0, 20000);
+    const q = "[\"'`]";
+    const str = (re) => { const out = []; let m; while ((m = re.exec(txt))) out.push(m[1]); return out; };
+    const urls = [];
+    const reAll = new RegExp(q + "((?:turns?|stun):[^\"'`\\s]+)" + q, "gi");
+    str(reAll).forEach((u) => { if (/^turns?:/i.test(u) && urls.indexOf(u) < 0) urls.push(u); });
+    const users = str(new RegExp("username[\"'`]?\\s*:\\s*" + q + "([^\"'`]*)" + q, "g"));
+    const creds = str(new RegExp("credential[\"'`]?\\s*:\\s*" + q + "([^\"'`]*)" + q, "g"));
+    const multi = new Set(users).size > 1 || new Set(creds).size > 1;
+    return { urls:urls.slice(0, 6), user:users[0] || "", pass:creds[0] || "", multi };
   }
   function iceConfig(){
     const ice = [
@@ -1403,7 +1434,7 @@ const GW = (() => {
     }
   }
 
-  return { VERSION, I18N, opts, st, t, diagnose, CFG, iceConfig, sanitizeChannel, validChannel, hostId, cleanAlias, randomChannel, callTargets, validRoster, keyMatches, keyLabel, autoParam, SKINS, applySkin, softKey,
+  return { VERSION, I18N, opts, st, t, diagnose, CFG, iceConfig, parseIceBlock, sanitizeChannel, validChannel, hostId, cleanAlias, randomChannel, callTargets, validRoster, keyMatches, keyLabel, autoParam, SKINS, applySkin, softKey,
            connect, disconnect, setTx, run, applyLang, serverOpts, init };
 })();
 window.GW = GW;
