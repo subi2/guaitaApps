@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  guaitaWalkie 0.5.1 — walkie-talkie web (prémer per parlar) sobre WebRTC
+  guaitaWalkie 0.5.2 — walkie-talkie web (prémer per parlar) sobre WebRTC
   Copyright (C) 2026 SBS BiM Consulting, Jordi Subirós
   SPDX-License-Identifier: AGPL-3.0-only
 
@@ -359,9 +359,9 @@ body:not(.joined) .pttZone{min-height:0}
 </script>
 <script>
 "use strict";
-/* guaitaWalkie 0.5.1 — SPDX-License-Identifier: AGPL-3.0-only — © 2026 SBS BiM Consulting, Jordi Subirós */
+/* guaitaWalkie 0.5.2 — SPDX-License-Identifier: AGPL-3.0-only — © 2026 SBS BiM Consulting, Jordi Subirós */
 const GW = (() => {
-  const VERSION = "0.5.1";
+  const VERSION = "0.5.2";
   const PREFIX = "guaitawalkie-";
   const STORE = "guaitaWalkie.v1";
   /* aspectes: A = pantalla app (v0.3); B i C = disseny walkie */
@@ -390,7 +390,7 @@ const GW = (() => {
       instOther:"<p><b>Android (Chrome):</b> menú ⋮ ▸ <b>Instal·la l'app</b>.</p><p><b>Ordinador (Chrome / Edge):</b> icona d'instal·lar a la barra d'adreces.</p>",
       instNote:"<p>Cal obrir-la per <b>https</b>. Un cop instal·lada s'obre a pantalla completa; per parlar cal connexió a internet.</p>", aPrivacy:"Privadesa", aLicenses:"Llicències", aAbout:"Quant a guaitaWalkie",
       lAlias:"Àlies", lChannel:"Canal", ptt:"PARLA", pttTx:"EN LÍNIA", pttW:"PREM PER PARLAR", pttOff:"CONNECTA PRIMER",
-      lAspect:"Aspecte", lVuSens:"Sensibilitat VU", vSens1:"baixa", vSens2:"mitjana", vSens3:"alta", lMode:"Mode", lKey:"Tecla", lSounds:"Sons", lScreen:"Pantalla", vOn:"sí", vOff:"no", vHold:"premut", vToggle:"toc", vWakeOn:"encesa", vWakeOff:"auto",
+      lAspect:"Aspecte", lVuSens:"Sensibilitat VU", homeHint:"▲▼ canal · OK connecta", privStep:"Canal privat: ▲▼ torna als números", retuning:"Canviant de canal…", logRetune:"Canvi al canal {c}.", vSens1:"baixa", vSens2:"mitjana", vSens3:"alta", lMode:"Mode", lKey:"Tecla", lSounds:"Sons", lScreen:"Pantalla", vOn:"sí", vOff:"no", vHold:"premut", vToggle:"toc", vWakeOn:"encesa", vWakeOff:"auto",
       sidePtt:"Parla (botó lateral)", skMenu:"Menú", skUp:"Amunt", skDown:"Avall", skOk:"D'acord", lcdCfg:"Configuració", lcdOff:"○ Desconnectat",
       editHint:"Retorn desa · Esc cancel·la",
       aDiag:"Diagnòstic", dTitle:"Diagnòstic de connexió", dRetry:"Torna a comprovar", dRunning:"Comprovant…",
@@ -450,7 +450,7 @@ const GW = (() => {
       instOther:"<p><b>Android (Chrome):</b> menu ⋮ ▸ <b>Install app</b>.</p><p><b>Computer (Chrome / Edge):</b> install icon in the address bar.</p>",
       instNote:"<p>It must be opened over <b>https</b>. Once installed it opens full screen; talking needs an internet connection.</p>", aPrivacy:"Privacy", aLicenses:"Licences", aAbout:"About guaitaWalkie",
       lAlias:"Alias", lChannel:"Channel", ptt:"TALK", pttTx:"ON AIR", pttW:"PUSH TO TALK", pttOff:"CONNECT FIRST",
-      lAspect:"Look", lVuSens:"VU sensitivity", vSens1:"low", vSens2:"medium", vSens3:"high", lMode:"Mode", lKey:"Key", lSounds:"Sounds", lScreen:"Screen", vOn:"on", vOff:"off", vHold:"hold", vToggle:"tap", vWakeOn:"on", vWakeOff:"auto",
+      lAspect:"Look", lVuSens:"VU sensitivity", homeHint:"▲▼ channel · OK connect", privStep:"Private channel: ▲▼ returns to numbers", retuning:"Changing channel…", logRetune:"Switched to channel {c}.", vSens1:"low", vSens2:"medium", vSens3:"high", lMode:"Mode", lKey:"Key", lSounds:"Sounds", lScreen:"Screen", vOn:"on", vOff:"off", vHold:"hold", vToggle:"tap", vWakeOn:"on", vWakeOff:"auto",
       sidePtt:"Talk (side button)", skMenu:"Menu", skUp:"Up", skDown:"Down", skOk:"OK", lcdCfg:"Settings", lcdOff:"○ Disconnected",
       editHint:"Enter saves · Esc cancels",
       aDiag:"Diagnostics", dTitle:"Connection diagnostics", dRetry:"Check again", dRunning:"Checking…",
@@ -499,12 +499,12 @@ const GW = (() => {
   };
 
   /* ---------- estat ---------- */
-  const opts = { lang:"ca", alias:"", channel:"", mode:"hold", sounds:true, wake:true, vuSens:2, pttKey:{ code:"Space", key:" " }, skin:"magenta", server:{host:"",port:"",path:"",secure:true}, turn:{urls:"",user:"",pass:"",relay:false} };
+  const opts = { lang:"ca", alias:"", channel:"", mode:"hold", sounds:true, wake:true, vuSens:2, lastPriv:"", pttKey:{ code:"Space", key:" " }, skin:"magenta", server:{host:"",port:"",path:"",secure:true}, turn:{urls:"",user:"",pass:"",relay:false} };
   const st = {
     active:false, peer:null, role:null, selfId:null, channel:"", alias:"",
     hostConn:null, conns:new Map(), members:new Map(), calls:new Map(), audios:new Map(),
     talkers:new Set(), stream:null, tx:false, ctx:null, localAn:null, rxLevel:0, rxPoll:null,
-    wl:null, retry:null, connTimer:null, sigTimer:null, ice:null, statusKey:"sIdle", statusArg:"",
+    wl:null, retry:null, connTimer:null, sigTimer:null, retuneTimer:null, ice:null, statusKey:"sIdle", statusArg:"",
     scr:"main", sel:0, ssel:0, editing:null
   };
 
@@ -582,6 +582,7 @@ const GW = (() => {
         if (typeof o.sounds === "boolean") opts.sounds = o.sounds;
         if (typeof o.wake === "boolean") opts.wake = o.wake;
         if (o.vuSens === 1 || o.vuSens === 2 || o.vuSens === 3) opts.vuSens = o.vuSens;
+        if (typeof o.lastPriv === "string") opts.lastPriv = sanitizeChannel(o.lastPriv);
         if (typeof o.skin === "string" && SKINS[o.skin]) opts.skin = o.skin;
         if (o.pttKey && typeof o.pttKey.code === "string" && typeof o.pttKey.key === "string")
           opts.pttKey = { code:o.pttKey.code.slice(0, 40), key:o.pttKey.key.slice(0, 40) };
@@ -665,7 +666,7 @@ const GW = (() => {
       if (tags.length){ const em = document.createElement("em"); em.textContent = tags.join(" · "); li.appendChild(em); }
       ul.appendChild(li);
     }
-    $("lcdCount").textContent = st.active && st.members.size ? t("nMembers", { n:st.members.size }) : "";
+    $("lcdCount").textContent = st.active && st.members.size ? t("nMembers", { n:st.members.size }) : (st.active ? "" : "v" + VERSION);
     $("lcdRole").textContent = st.role === "host" ? t("host") : "";
   }
   function renderWho(){
@@ -677,7 +678,9 @@ const GW = (() => {
     if (st.tx && others.length) el.textContent = t("busy", { a:others.join(", ") });
     else if (st.tx) el.textContent = t("txNow");
     else if (others.length) el.textContent = t("talking", { a:others.join(", ") });
+    else if (st.retuneTimer) el.textContent = t("retuning");
     else if (st.splashUntil && Date.now() < st.splashUntil) el.textContent = "GUAITA WALKIE v" + VERSION;
+    else if (!st.active && st.statusKey !== "sError" && document.body.dataset.layout === "w") el.textContent = chanParts().priv ? t("privStep") : t("homeHint");
     else if (st.statusKey !== "sError") el.textContent = "";
     const W = document.body.dataset.layout === "w";
     $("pttLbl").textContent = t(st.tx ? "pttTx" : (W ? (st.statusKey === "sConnected" ? "pttW" : "pttOff") : "ptt"));
@@ -947,7 +950,7 @@ const GW = (() => {
   function P(){ return window.peerjs && window.peerjs.Peer; }
   function makePeer(id){ const Peer = P(); return id ? new Peer(id, serverOpts()) : new Peer(serverOpts()); }
 
-  function showChan(){ $("lcdChan").textContent = chanLabel(st.active ? st.chanText : $("channel").value); }
+  function showChan(){ $("lcdChan").textContent = chanLabel(st.active && !st.retuneTimer ? st.chanText : $("channel").value); }
   async function connect(){
     if (st.active) return;
     const ch = chanCanon($("channel").value);
@@ -974,7 +977,7 @@ const GW = (() => {
     requestAnimationFrame(vuLoop);
   }
 
-  const CFG = { connTimeout:15000, sigTimeout:12000, retryDelay:3000 };
+  const CFG = { connTimeout:15000, sigTimeout:12000, retryDelay:3000, retuneDelay:900 };
   /* temps d'espera del pas de presentació (servidor de senyalització) */
   function clearSigTimer(){ if (st.sigTimer){ clearTimeout(st.sigTimer); st.sigTimer = null; } }
   function armSig(p){
@@ -1182,6 +1185,7 @@ const GW = (() => {
   }
   function disconnect(){
     if (!st.active) return;
+    clearTimeout(st.retuneTimer); st.retuneTimer = null;
     st.active = false; clearTimeout(st.retry);
     teardownPeer();
     if (st.stream){ st.stream.getTracks().forEach((tr) => { try { tr.stop(); } catch (e) {} }); st.stream = null; }
@@ -1252,6 +1256,29 @@ const GW = (() => {
     $("channel").value = sub ? ch + "·" + sub : String(ch);
     opts.channel = $("channel").value; save(); showChan();
   }
+  /* ▲▼ a la pantalla d'inici: canvia de canal com un walkie (connectat: es reconnecta al nou canal) */
+  function stepChannel(d){
+    const c = chanParts();
+    if (c.priv){ opts.lastPriv = c.priv; setChanParts(1, 0); }
+    else setChanParts(((c.ch - 1 + d + 99) % 99) + 1, c.sub);
+    if (st.active) retune();
+    renderWho(); renderLcd();
+  }
+  function retune(){
+    clearTimeout(st.retuneTimer);
+    st.retuneTimer = setTimeout(() => {
+      st.retuneTimer = null;
+      const txt = chanCanon($("channel").value);
+      if (!st.active || !validChannel(txt) || txt === st.chanText){ showChan(); renderWho(); return; }
+      log(t("logRetune", { c:chanLabel(txt) }));
+      teardownPeer();
+      st.chanText = txt; st.channel = chanKey(txt);
+      try { history.replaceState(null, "", location.pathname + chanQuery(txt)); } catch (e) {}
+      setStatus("sConnecting");
+      join();
+    }, CFG.retuneDelay);
+    showChan();
+  }
   function startAdj(k){
     const c = chanParts();
     st.adjBackup = $("channel").value;
@@ -1271,7 +1298,7 @@ const GW = (() => {
   function offRows(){
     return [["alias", t("lAlias"), $("alias").value.trim() || t("anon")]].concat(chanRows(), [["connect", t("aConnect"), "OK ▸"]]);
   }
-  function lcdScreen(){ return st.scr === "main" && !st.active ? "off" : st.scr; }
+  function lcdScreen(){ return st.scr; }
   function rowsFor(scr){
     if (scr === "skin") return SKIN_KEYS.map((k) => ["skin:" + k, SKINS[k].g + " · " + skinName(k), k === opts.skin ? "●" : ""]);
     if (scr === "config") return cfgRows();
@@ -1307,7 +1334,7 @@ const GW = (() => {
     $("lcdEditLbl").textContent = t(field === "alias" ? "lAlias" : "lPriv");
     $("lcdEditHint").textContent = t(field === "alias" ? "aliasHint" : "privHint");
     inp.maxLength = field === "alias" ? 24 : 32;
-    inp.value = field === "channel" ? chanParts().priv : $(field).value;
+    inp.value = field === "channel" ? (chanParts().priv || opts.lastPriv || "") : $(field).value;
     f.classList.add("show");
     try { inp.focus(); inp.select(); } catch (e) {}
   }
@@ -1322,7 +1349,7 @@ const GW = (() => {
       }
       else v = v.trim().slice(0, 24);
       $(field).value = v;
-      if (field === "alias") opts.alias = v; else opts.channel = v;
+      if (field === "alias") opts.alias = v; else { opts.channel = v; if (!parseChan(v).num) opts.lastPriv = v; }
       save();
       if (!st.active) showChan();
     }
@@ -1339,7 +1366,7 @@ const GW = (() => {
     if (key === "vusens"){ run("vusens-" + (opts.vuSens % 3 + 1)); renderLcd(); return; }
     if (key === "lang"){ run(opts.lang === "ca" ? "lang-en" : "lang-ca"); return; }
     if (key === "log"){ openWin(t("hLog"), '<pre style="white-space:pre-wrap;font:12px var(--mono);margin:0">' + esc($("log").textContent || "—") + "</pre>"); return; }
-    if (key === "connect" || key === "disconnect") st.scr = "main";
+    if (key === "connect" || key === "disconnect"){ st.scr = "main"; st.sel = 0; }
     run(key);
     renderLcd();
   }
@@ -1354,7 +1381,11 @@ const GW = (() => {
       st.sel = 0;
       renderLcd(); return;
     }
-    if (scr === "main"){ if (k === "ok" || k === "down") { st.scr = "config"; st.sel = 0; renderLcd(); } return; }
+    if (scr === "main"){
+      if (k === "up" || k === "down") stepChannel(k === "up" ? 1 : -1);
+      else if (k === "ok" && !st.active) runRow("connect");
+      return;
+    }
     const selKey = scr === "skin" ? "ssel" : "sel", rows = rowsFor(scr);
     st[selKey] = Math.max(0, Math.min(st[selKey], rows.length - 1));
     if (k === "up") st[selKey] = Math.max(0, st[selKey] - 1);
@@ -1614,7 +1645,7 @@ const GW = (() => {
     }
   }
 
-  return { VERSION, I18N, opts, st, t, diagnose, resumeAudios, setLeds, vuScale, rxLevelNow, CFG, iceConfig, parseIceBlock, parseChan, chanCanon, chanKey, chanLabel, chanQuery, sanitizeChannel, validChannel, hostId, cleanAlias, randomChannel, callTargets, validRoster, keyMatches, keyLabel, autoParam, SKINS, applySkin, softKey,
+  return { VERSION, I18N, opts, st, t, diagnose, resumeAudios, setLeds, vuScale, stepChannel, rxLevelNow, CFG, iceConfig, parseIceBlock, parseChan, chanCanon, chanKey, chanLabel, chanQuery, sanitizeChannel, validChannel, hostId, cleanAlias, randomChannel, callTargets, validRoster, keyMatches, keyLabel, autoParam, SKINS, applySkin, softKey,
            connect, disconnect, setTx, run, applyLang, serverOpts, init };
 })();
 window.GW = GW;

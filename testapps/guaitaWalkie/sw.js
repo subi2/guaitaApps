@@ -2,7 +2,7 @@
    Copyright (c) 2026 SBS BiM Consulting, Jordi Subirós
    Desa l'app a la memòria cau perquè s'obri sense connexió.
    No intercepta cap petició a altres dominis (servidor de connexió de PeerJS). */
-const VERSION='guaitaWalkie-0.5.1';
+const VERSION='guaitaWalkie-0.5.2';
 const FILES=['./','./guaitaWalkie.html','./manifest.webmanifest','./HLP%20guaitaWalkie-ajuda.html','icones/icona-180.png','icones/icona-192.png','icones/icona-512.png','icones/icona-512-maskable.png','icones/favicon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
