@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  guaitaWalkie 0.4.5 — walkie-talkie web (prémer per parlar) sobre WebRTC
+  guaitaWalkie 0.5.0 — walkie-talkie web (prémer per parlar) sobre WebRTC
   Copyright (C) 2026 SBS BiM Consulting, Jordi Subirós
   SPDX-License-Identifier: AGPL-3.0-only
 
@@ -52,6 +52,14 @@ header{display:flex;align-items:center;gap:10px;padding:10px 12px;position:relat
 .dpanel{width:86%;max-width:340px;height:100%;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 .dhead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
 .dhead b{letter-spacing:.12em;font-size:14px}.dhead small{font-family:var(--mono);color:var(--dim);font-size:12px}
+.dhead .dver2{color:var(--acid);font-size:14px;font-weight:600;letter-spacing:.02em}
+.logoBtn{display:flex;align-items:center;gap:10px;background:none;border:0;padding:6px 8px;margin:-6px -8px;border-radius:10px;color:inherit;font:inherit;cursor:pointer;min-height:44px}
+.logoBtn:hover .logo i{filter:brightness(1.15)}
+.logoBtn:focus-visible{outline:2px solid var(--acid)}
+body[data-layout=w] .shTop .logoBtn{font-size:13px;font-weight:700;letter-spacing:.22em;color:var(--ink);min-height:36px}
+/* menú desplegable des del logo */
+#drawer.fromLogo{justify-content:flex-start;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 58px) 12px 12px;background:#0007}
+#drawer.fromLogo .dpanel{width:min(330px,100%);height:auto;max-height:calc(100dvh - 80px);border:1px solid var(--acid-d);border-radius:14px;box-shadow:0 18px 40px #000c}
 .dhead .ibtn{margin-left:auto;background:var(--bg)}
 .grp{border-bottom:1px solid var(--line)}
 .gh{display:flex;align-items:center;width:100%;min-height:52px;padding:0 14px;background:none;border:0;font-size:16px;font-weight:600;text-align:left;cursor:pointer}
@@ -140,7 +148,21 @@ body[data-skin=pro]{--shell:#222524;--ink:#cfd4cf;--frame:#0d0e0e;--lcdBg:#f0a02
 body[data-skin=retro]{--shell:#e9dfc6;--ink:#4a3420;--frame:#5a4530;--lcdBg:#9fb08a;--lcdInk:#18200f;--dot:#7a6448;--pillBg:#a3341f;--pillFg:#f6eedb;--keyBg:linear-gradient(#8a6e50,#6c5238);--keyInk:#f6eedb;--vuBezel:#5a4530}
 body[data-skin=neo]{--shell:#0d0f1a;--ink:#00E5FF;--frame:#05060c;--lcdBg:#061a2a;--lcdInk:#00E5FF;--lcdGlow:inset 0 0 22px #00e5ff40;--dot:#000;--pillBg:#FF2ECC;--pillFg:#0d0f1a;--keyBg:linear-gradient(#1a1d33,#11132a);--keyInk:#00E5FF}
 body[data-skin=contrast]{--shell:#ffffff;--ink:#000;--frame:#000;--lcdBg:#000;--lcdInk:#fff;--lcdGlow:none;--dot:#000;--pillBg:#000;--pillFg:#fff;--keyBg:#000;--keyInk:#fff}
-.antenna,.sideBtn,.shTop,.softkeys,#lcdList,#lcdListHead,#lcdFoot,#lcdEdit{display:none}
+.antenna,.sideBtn,.shTop,.softkeys,#lcdList,#lcdListHead,#lcdFoot,#lcdEdit,#ledVu{display:none}
+.lcdRow{display:contents}
+/* VU de LEDs vertical (walkie) i LED de l'antena */
+body[data-layout=w] .lcdRow{display:flex;gap:9px;align-items:stretch}
+body[data-layout=w] .lcdRow .lcdBox{flex:1;min-width:0}
+body[data-layout=w] #ledVu{display:flex;flex-direction:column-reverse;justify-content:space-between;padding:6px 0;width:12px;flex:none}
+#ledVu i{display:block;width:10px;height:10px;border-radius:50%;background:var(--dot);box-shadow:inset 0 1px 2px #000a,0 1px 0 #ffffff30;transition:background .06s,box-shadow .06s}
+#ledVu i.on{background:#43e82f;box-shadow:0 0 6px #43e82f,inset 0 -1px 2px #0004}
+#ledVu i.on.m{background:#ffc400;box-shadow:0 0 6px #ffc400,inset 0 -1px 2px #0004}
+#ledVu i.on.h{background:#ff3b2e;box-shadow:0 0 7px #ff3b2e,inset 0 -1px 2px #0004}
+body[data-layout=w] .vuBox{display:none!important}
+#antLed{display:block;position:absolute;left:50%;top:5px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#1b2a17;box-shadow:inset 0 1px 2px #000c}
+body[data-conn=on] #antLed{background:#43e82f;animation:antBlink 2.4s ease-in-out infinite}
+@keyframes antBlink{0%,100%{opacity:.25;box-shadow:0 0 2px #43e82f}50%{opacity:1;box-shadow:0 0 10px #43e82f,0 0 18px #43e82f99}}
+@media (prefers-reduced-motion:reduce){ body[data-conn=on] #antLed{animation:none;box-shadow:0 0 8px #43e82f} }
 body[data-layout=a] .shell{display:contents}
 /* ===== Disseny walkie (B i C) ===== */
 body[data-layout=w] header{display:none}
@@ -166,10 +188,13 @@ body[data-layout=w] #lcdFoot{display:flex;justify-content:space-between;gap:6px;
 body[data-layout=w][data-scr=list] #lcd>.lcdTop,body[data-layout=w][data-scr=list] .lcdCh,body[data-layout=w][data-scr=list] #who{display:none}
 body[data-layout=w][data-scr=list] #lcdListHead{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.08em;margin-bottom:3px;text-transform:uppercase}
 body[data-layout=w][data-scr=list] #lcdList{display:block;list-style:none;margin:0;padding:0}
+body[data-layout=w][data-scr=list] #lcdFoot{display:none}
 #lcdList li{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;line-height:22px;padding:0 6px;border-radius:4px;white-space:nowrap;cursor:pointer}
 #lcdList li span:first-child{overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
 #lcdList li span:last-child{flex:none}
 #lcdList li.sel{background:var(--lcdInk);color:var(--lcdBg)}
+#lcdList li.adj span:last-child{animation:adjBlink 1s steps(2,start) infinite}
+@keyframes adjBlink{to{visibility:hidden}}
 body[data-layout=w] #lcdEdit.show{display:flex;position:absolute;inset:8px;border-radius:10px;background:var(--lcdBg);color:var(--lcdInk);flex-direction:column;justify-content:center;gap:6px;padding:10px 12px;font-family:var(--mono)}
 #lcdEdit label{color:inherit;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;min-width:0}
 #lcdEdit input{background:var(--lcdInk);color:var(--lcdBg);border:0;border-radius:6px;padding:8px;font:600 18px var(--mono);outline:none}
@@ -202,18 +227,17 @@ body:not(.joined) .pttZone{min-height:0}
 </head>
 <body>
 <header>
-  <div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-  <div class="brand">guaita<b>Walkie</b></div>
+  <button class="logoBtn" data-logo aria-label="Menú" data-i18n-aria="menu" aria-haspopup="true"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="brand">guaita<b>Walkie</b></span></button>
   <button class="ibtn" id="menuBtn" aria-label="Menú" aria-haspopup="true" aria-expanded="false" data-i18n-aria="menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>
 
 <div id="drawer" aria-hidden="true">
   <nav class="dpanel" aria-label="Menú" data-i18n-aria="menu">
-    <div class="dhead"><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div><b>GUAITA</b><small>guaitawalkie</small><button class="ibtn" id="menuClose" aria-label="Tanca" data-i18n-aria="close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="dhead"><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div><b>GUAITA</b><small id="dVer" class="dver2"></small><button class="ibtn" id="menuClose" aria-label="Tanca" data-i18n-aria="close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <section class="grp"><button class="gh" aria-expanded="false" data-i18n="mChannel">Canal</button><div class="gb">
       <button data-act="connect" data-i18n="aConnect">Connecta</button>
       <button data-act="disconnect" data-i18n="aDisconnect">Desconnecta</button>
-      <button data-act="random" data-i18n="aRandom">Canal aleatori</button>
+      <button data-act="random" data-i18n="aRandPriv">Canal privat aleatori</button>
       <button data-act="copylink" data-i18n="aCopyLink">Copia l'enllaç del canal</button>
       <button data-act="copyauto" data-i18n="aCopyAuto">Copia l'enllaç amb connexió automàtica</button>
     </div></section>
@@ -250,23 +274,25 @@ body:not(.joined) .pttZone{min-height:0}
 
 <main>
 <div class="wrap">
-  <div class="antenna" aria-hidden="true"></div>
+  <div class="antenna" aria-hidden="true"><i id="antLed"></i></div>
   <div class="shell">
   <button class="sideBtn" id="sidePtt" aria-label="Parla" data-i18n-aria="sidePtt"></button>
   <i class="sideBtn side2" aria-hidden="true"></i><i class="sideBtn side3" aria-hidden="true"></i>
-  <div class="shTop"><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>GUAITA<small>WALKIE</small></div>
+  <div class="shTop"><button class="logoBtn" data-logo aria-label="Menú" data-i18n-aria="menu" aria-haspopup="true"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>GUAITA</button><small>WALKIE</small></div>
   <div class="card" id="setup">
     <div class="row">
       <label><span data-i18n="lAlias">Àlies</span><input type="text" id="alias" maxlength="24" autocomplete="off"></label>
-      <label><span data-i18n="lChannel">Canal</span><input type="text" id="channel" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label><span data-i18n="chanTitle">Canal 1–99 · subcodi 0–99, o un nom privat</span><input type="text" id="channel" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text"></label>
     </div>
     <div class="row" style="margin-top:8px">
-      <button class="btn" data-act="random" data-i18n="aRandom">Canal aleatori</button>
+      <button class="btn" data-act="random" data-i18n="aRandPriv">Canal privat aleatori</button>
       <button class="btn pri" id="btnConnect" data-act="connect" data-i18n="aConnect" style="margin-left:auto">Connecta</button>
     </div>
   </div>
 
 
+  <div class="lcdRow">
+  <div id="ledVu" aria-hidden="true"></div>
   <div class="lcdBox"><div id="lcd" data-s="idle" role="status" aria-live="polite">
     <div class="lcdTop"><span id="lcdState"></span><span id="lcdCount"></span><span id="lcdRole"></span></div>
     <div class="lcdCh"><span>CH</span><b id="lcdChan">—</b></div>
@@ -276,6 +302,7 @@ body:not(.joined) .pttZone{min-height:0}
     <div id="lcdFoot"><span id="footAlias"></span><span id="footMode"></span><span id="footKey"></span></div>
   </div>
   <form id="lcdEdit" autocomplete="off"><label for="lcdInput" id="lcdEditLbl"></label><input type="text" id="lcdInput" maxlength="32" autocapitalize="off" spellcheck="false"><small id="lcdEditHint"></small></form>
+  </div>
   </div>
 
   <div class="softkeys">
@@ -319,9 +346,9 @@ body:not(.joined) .pttZone{min-height:0}
 </script>
 <script>
 "use strict";
-/* guaitaWalkie 0.4.5 — SPDX-License-Identifier: AGPL-3.0-only — © 2026 SBS BiM Consulting, Jordi Subirós */
+/* guaitaWalkie 0.5.0 — SPDX-License-Identifier: AGPL-3.0-only — © 2026 SBS BiM Consulting, Jordi Subirós */
 const GW = (() => {
-  const VERSION = "0.4.5";
+  const VERSION = "0.5.0";
   const PREFIX = "guaitawalkie-";
   const STORE = "guaitaWalkie.v1";
   /* aspectes: A = pantalla app (v0.3); B i C = disseny walkie */
@@ -375,7 +402,9 @@ const GW = (() => {
       sIdle:"Desconnectat", sConnecting:"Connectant…", sConnected:"Connectat", sReconnecting:"Reconnectant…", sError:"Error",
       host:"amfitrió", me:"tu", anon:"Anònim",
       talking:"{a} parla", busy:"Canal ocupat: {a} parla", txNow:"Transmetent…",
-      errChannel:"El canal ha de tenir almenys 3 caràcters (a-z, 0-9, -).",
+      errChannel:"Canal: un número de l'1 al 99, amb subcodi opcional (p. ex. 7·23), o un nom privat de 3 lletres o més.",
+      lSub:"Subcodi", lPriv:"Canal privat", vPrivOn:"privat", vNone:"cap", aRandPriv:"Canal privat aleatori", chanPh:"7 o 7·23", chanTitle:"Canal 1–99 · subcodi 0–99, o un nom privat",
+      adjHint:"▲▼ · OK desa · MENU no", aliasHint:"El nom que veuen els altres al canal · Retorn desa", privHint:"Nom lliure (mín. 3) · buit = torna als números",
       errMic:"No s'ha pogut obrir el micròfon: {e}", errNoMedia:"Aquest navegador no permet el micròfon (cal HTTPS).",
       errServer:"No es pot contactar amb el servidor de connexió.", errPeer:"Error de connexió: {e}",
       errBrowser:"Aquest navegador no és compatible amb WebRTC.",
@@ -433,7 +462,9 @@ const GW = (() => {
       sIdle:"Disconnected", sConnecting:"Connecting…", sConnected:"Connected", sReconnecting:"Reconnecting…", sError:"Error",
       host:"host", me:"you", anon:"Anonymous",
       talking:"{a} is talking", busy:"Channel busy: {a} is talking", txNow:"Transmitting…",
-      errChannel:"The channel needs at least 3 characters (a-z, 0-9, -).",
+      errChannel:"Channel: a number from 1 to 99, with an optional subcode (e.g. 7·23), or a private name of 3 letters or more.",
+      lSub:"Subcode", lPriv:"Private channel", vPrivOn:"private", vNone:"none", aRandPriv:"Random private channel", chanPh:"7 or 7·23", chanTitle:"Channel 1–99 · subcode 0–99, or a private name",
+      adjHint:"▲▼ · OK save · MENU back", aliasHint:"The name others see on the channel · Enter saves", privHint:"Free name (min. 3) · empty = back to numbers",
       errMic:"Could not open the microphone: {e}", errNoMedia:"This browser does not allow the microphone (HTTPS required).",
       errServer:"Cannot reach the connection server.", errPeer:"Connection error: {e}",
       errBrowser:"This browser does not support WebRTC.",
@@ -475,7 +506,19 @@ const GW = (() => {
     return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
       .replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 32);
   }
-  const validChannel = (c) => typeof c === "string" && c.length >= 3;
+  /* canals: número 1–99 amb subcodi opcional 0–99 (com un walkie PMR), o nom privat */
+  const NUM_RE = /^\s*(\d{1,3})(?:\s*[·.\-\/ ,:]\s*(\d{1,3}))?\s*$/;
+  function parseChan(text){
+    const m = NUM_RE.exec(String(text == null ? "" : text));
+    if (m){ const ch = +m[1], sub = m[2] == null ? 0 : +m[2]; if (ch >= 1 && ch <= 99 && sub >= 0 && sub <= 99) return { num:true, ch, sub }; return { num:true, ch, sub, bad:true }; }
+    return { num:false, name:sanitizeChannel(text) };
+  }
+  const pad2 = (n) => (n < 10 ? "0" : "") + n;
+  function chanCanon(text){ const p = parseChan(text); return p.num ? (p.bad ? "" : (p.sub ? p.ch + "·" + p.sub : String(p.ch))) : p.name; }
+  function validChannel(text){ const p = parseChan(text); return p.num ? !p.bad : p.name.length >= 3; }
+  function chanKey(text){ const p = parseChan(text); return p.num ? "num-" + p.ch + (p.sub ? "-" + p.sub : "") : p.name; }
+  function chanLabel(text){ const p = parseChan(text); if (p.num) return p.bad ? "—" : pad2(p.ch) + (p.sub ? "·" + pad2(p.sub) : ""); return p.name || "—"; }
+  function chanQuery(text){ const p = parseChan(text); return p.num ? "?canal=" + p.ch + (p.sub ? "&sub=" + p.sub : "") : "?canal=" + encodeURIComponent(p.name); }
   const hostId = (c) => PREFIX + c + "-h";
   function cleanAlias(a){
     const s = String(a == null ? "" : a).replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 24);
@@ -521,7 +564,7 @@ const GW = (() => {
       if (o && typeof o === "object"){
         if (o.lang === "ca" || o.lang === "en") opts.lang = o.lang;
         if (typeof o.alias === "string") opts.alias = o.alias.slice(0, 24);
-        if (typeof o.channel === "string") opts.channel = sanitizeChannel(o.channel);
+        if (typeof o.channel === "string") opts.channel = chanCanon(o.channel);
         if (o.mode === "hold" || o.mode === "toggle") opts.mode = o.mode;
         if (typeof o.sounds === "boolean") opts.sounds = o.sounds;
         if (typeof o.wake === "boolean") opts.wake = o.wake;
@@ -552,10 +595,11 @@ const GW = (() => {
     st.statusKey = key; st.statusArg = arg || "";
     const map = { sIdle:"idle", sConnecting:"connecting", sConnected:"connected", sReconnecting:"reconnecting", sError:"error" };
     $("lcd").dataset.s = map[key] || "idle";
+    document.body.dataset.conn = key === "sConnected" ? "on" : "off";
     $("lcdState").textContent = "● " + t(key);
     $("lcdState").title = arg || "";
     if (arg && key === "sError") $("who").textContent = arg;
-    $("lcdChan").textContent = st.active ? st.channel : (sanitizeChannel($("channel").value) || "—");
+    showChan();
     document.body.classList.toggle("joined", st.active);
     $("ptt").disabled = !(key === "sConnected" && st.stream);
     refreshMenu();
@@ -567,7 +611,8 @@ const GW = (() => {
     document.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
     $("keyCap").textContent = keyLabel(opts.pttKey);
     $("alias").placeholder = t("anon");
-    $("channel").placeholder = "abc-123-xyz";
+    $("channel").placeholder = t("chanPh");
+    $("dVer").textContent = "guaitaWalkie v" + VERSION;
     $("pttHint").textContent = t(opts.mode === "hold" ? "hintHold" : "hintToggle") + " · " + keyLabel(opts.pttKey);
     $("foot").textContent = "guaitaWalkie " + VERSION + " · AGPL-3.0-only\n© 2026 SBS BiM Consulting, Jordi Subirós";
     $("foot").style.whiteSpace = "pre-line";
@@ -617,6 +662,7 @@ const GW = (() => {
     if (st.tx && others.length) el.textContent = t("busy", { a:others.join(", ") });
     else if (st.tx) el.textContent = t("txNow");
     else if (others.length) el.textContent = t("talking", { a:others.join(", ") });
+    else if (st.splashUntil && Date.now() < st.splashUntil) el.textContent = "GUAITA WALKIE v" + VERSION;
     else if (st.statusKey !== "sError") el.textContent = "";
     const W = document.body.dataset.layout === "w";
     $("pttLbl").textContent = t(st.tx ? "pttTx" : (W ? (st.statusKey === "sConnected" ? "pttW" : "pttOff") : "ptt"));
@@ -791,13 +837,24 @@ const GW = (() => {
   const VU_MIN = -46, VU_MAX = 46;
   let vuPos = 0;
   function vuAngle(level){ return VU_MIN + Math.min(1, Math.max(0, level) * 1.6) * (VU_MAX - VU_MIN); }
+  const LED_N = 12;
+  function buildLedVu(){
+    const box = $("ledVu"); if (!box) return; box.textContent = "";
+    for (let i = 0; i < LED_N; i++){ const d = document.createElement("i"); if (i >= LED_N - 2) d.className = "h"; else if (i >= LED_N - 5) d.className = "m"; box.appendChild(d); }
+  }
+  function setLeds(level){
+    const box = $("ledVu"); if (!box) return;
+    const n = Math.round(Math.min(1, Math.max(0, level) * 1.6) * LED_N), ds = box.children;
+    for (let i = 0; i < ds.length; i++) ds[i].classList.toggle("on", i < n);
+    box.dataset.n = n;
+  }
   function setNeedle(deg){ const n = $("needle"); if (n) n.style.transform = "rotate(" + deg.toFixed(1) + "deg)"; }
   function vuLoop(){
     let lv = st.tx ? levelOf(st.localAn) : 0;
     if (!st.tx) lv = Math.max(lv, st.rxLevel);
     vuPos += (lv - vuPos) * (lv > vuPos ? 0.35 : 0.08);
-    setNeedle(vuAngle(vuPos));
-    if (st.active) requestAnimationFrame(vuLoop); else { vuPos = 0; setNeedle(VU_MIN); }
+    setNeedle(vuAngle(vuPos)); setLeds(vuPos);
+    if (st.active) requestAnimationFrame(vuLoop); else { vuPos = 0; setNeedle(VU_MIN); setLeds(0); }
   }
   /* Reproducció de la veu rebuda. No es connecta a WebAudio: a Safari, analitzar
      un flux WebRTC remot pot silenciar-ne la reproducció. Si iOS pausa el reproductor
@@ -870,11 +927,12 @@ const GW = (() => {
   function P(){ return window.peerjs && window.peerjs.Peer; }
   function makePeer(id){ const Peer = P(); return id ? new Peer(id, serverOpts()) : new Peer(serverOpts()); }
 
+  function showChan(){ $("lcdChan").textContent = chanLabel(st.active ? st.chanText : $("channel").value); }
   async function connect(){
     if (st.active) return;
-    const ch = sanitizeChannel($("channel").value);
-    $("channel").value = ch;
+    const ch = chanCanon($("channel").value);
     if (!validChannel(ch)){ toast(t("errChannel")); return; }
+    $("channel").value = ch;
     if (!P()){ setStatus("sError", t("errBrowser")); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ setStatus("sError", t("errNoMedia")); return; }
     st.alias = cleanAlias($("alias").value);
@@ -888,8 +946,9 @@ const GW = (() => {
     }
     enableTracks(false); st.tx = false;
     st.localAn = makeAnalyser(st.stream);
-    st.channel = ch; st.active = true;
-    try { history.replaceState(null, "", location.pathname + "?canal=" + encodeURIComponent(ch)); } catch (e) {}
+    st.chanText = ch; st.channel = chanKey(ch); st.active = true;
+    st.splashUntil = Date.now() + 1600; setTimeout(renderWho, 1650);
+    try { history.replaceState(null, "", location.pathname + chanQuery(ch)); } catch (e) {}
     join();
     wake(true);
     requestAnimationFrame(vuLoop);
@@ -1144,7 +1203,9 @@ const GW = (() => {
   function cfgRows(){
     const r = [];
     if (!st.active){
-      r.push(["connect", t("aConnect"), ""], ["alias", t("lAlias"), $("alias").value.trim() || t("anon")], ["channel", t("lChannel"), sanitizeChannel($("channel").value) || "—"], ["random", t("aRandom"), ""]);
+      r.push(["connect", t("aConnect"), ""], ["alias", t("lAlias"), $("alias").value.trim() || t("anon")]);
+      chanRows().forEach((x) => r.push(x));
+      r.push(["random", t("aRandPriv"), ""]);
     } else r.push(["disconnect", t("aDisconnect"), ""]);
     r.push(["copylink", t("aCopyLink"), ""], ["copyauto", t("aCopyAuto"), ""],
       ["skin", t("lAspect"), skinName(opts.skin) + " ▸"],
@@ -1158,8 +1219,36 @@ const GW = (() => {
       ["privacy", t("aPrivacy"), "▸"], ["licenses", t("aLicenses"), "▸"], ["about", t("aAbout"), "▸"]);
     return r;
   }
+  /* files de canal: CANAL i SUBCODI s'ajusten amb ▲ ▼; CANAL PRIVAT obre el teclat */
+  function chanParts(){ const p = parseChan($("channel").value); return p.num && !p.bad ? { ch:p.ch, sub:p.sub, priv:"" } : { ch:1, sub:0, priv:p.num ? "" : p.name }; }
+  function chanRows(){
+    const c = chanParts(), adj = st.adj;
+    const val = (k, v) => (adj === k ? "▲▼ " + v : v);
+    if (c.priv) return [["chan", t("lChannel"), t("vPrivOn")], ["priv", t("lPriv"), c.priv]];
+    return [["chan", t("lChannel"), val("chan", pad2(c.ch))], ["sub", t("lSub"), val("sub", c.sub ? pad2(c.sub) : t("vNone"))], ["priv", t("lPriv"), "▸"]];
+  }
+  function setChanParts(ch, sub){
+    $("channel").value = sub ? ch + "·" + sub : String(ch);
+    opts.channel = $("channel").value; save(); showChan();
+  }
+  function startAdj(k){
+    const c = chanParts();
+    st.adjBackup = $("channel").value;
+    if (c.priv) setChanParts(1, 0);
+    st.adj = k; renderLcd();
+  }
+  function adjKey(k){
+    const c = chanParts();
+    if (k === "up" || k === "down"){
+      const d = k === "up" ? 1 : -1;
+      if (st.adj === "chan") setChanParts(((c.ch - 1 + d + 99) % 99) + 1, c.sub);
+      else setChanParts(c.ch, (c.sub + d + 100) % 100);
+    } else if (k === "ok"){ st.adj = null; st.adjBackup = null; }
+    else if (k === "menu"){ $("channel").value = st.adjBackup; opts.channel = st.adjBackup; save(); showChan(); st.adj = null; }
+    renderLcd();
+  }
   function offRows(){
-    return [["alias", t("lAlias"), $("alias").value.trim() || t("anon")], ["channel", t("lChannel"), sanitizeChannel($("channel").value) || "—"], ["connect", t("aConnect"), "OK ▸"]];
+    return [["alias", t("lAlias"), $("alias").value.trim() || t("anon")]].concat(chanRows(), [["connect", t("aConnect"), "OK ▸"]]);
   }
   function lcdScreen(){ return st.scr === "main" && !st.active ? "off" : st.scr; }
   function rowsFor(scr){
@@ -1181,12 +1270,12 @@ const GW = (() => {
     const rows = rowsFor(scr), selKey = scr === "skin" ? "ssel" : "sel";
     st[selKey] = Math.max(0, Math.min(st[selKey], rows.length - 1));
     const sel = st[selKey], n = lcdRowsVisible(), top = Math.max(0, Math.min(sel - Math.floor(n / 2), rows.length - n));
-    $("lcdListTitle").textContent = scr === "skin" ? t("lAspect") : scr === "off" ? t("lcdOff") : t("lcdCfg");
-    $("lcdListPos").textContent = scr === "off" ? "" : (sel + 1) + "/" + rows.length;
+    $("lcdListTitle").textContent = st.adj ? t("adjHint") : scr === "skin" ? t("lAspect") : scr === "off" ? t("lcdOff") : t("lcdCfg");
+    $("lcdListPos").textContent = scr === "off" ? "v" + VERSION : (sel + 1) + "/" + rows.length;
     rows.slice(top, top + n).forEach((r, i) => {
       const li = document.createElement("li"), a = document.createElement("span"), v = document.createElement("span");
       a.textContent = r[1]; v.textContent = r[2]; li.append(a, v);
-      if (top + i === sel) li.className = "sel";
+      if (top + i === sel) li.className = st.adj && (r[0] === st.adj) ? "sel adj" : "sel";
       li.addEventListener("click", () => { st[selKey] = top + i; renderLcd(); softKey("ok"); });
       ul.appendChild(li);
     });
@@ -1194,10 +1283,10 @@ const GW = (() => {
   function openEdit(field){
     st.editing = field;
     const f = $("lcdEdit"), inp = $("lcdInput");
-    $("lcdEditLbl").textContent = t(field === "alias" ? "lAlias" : "lChannel");
-    $("lcdEditHint").textContent = t("editHint");
+    $("lcdEditLbl").textContent = t(field === "alias" ? "lAlias" : "lPriv");
+    $("lcdEditHint").textContent = t(field === "alias" ? "aliasHint" : "privHint");
     inp.maxLength = field === "alias" ? 24 : 32;
-    inp.value = $(field).value;
+    inp.value = field === "channel" ? chanParts().priv : $(field).value;
     f.classList.add("show");
     try { inp.focus(); inp.select(); } catch (e) {}
   }
@@ -1206,18 +1295,23 @@ const GW = (() => {
     const field = st.editing; st.editing = null;
     if (apply){
       let v = $("lcdInput").value;
-      if (field === "channel") v = sanitizeChannel(v);
+      if (field === "channel"){
+        if (parseChan(v).num && validChannel(v)) v = chanCanon(v);
+        else { v = sanitizeChannel(v); if (v.length < 3) v = chanParts().priv ? "1" : $("channel").value; }
+      }
       else v = v.trim().slice(0, 24);
       $(field).value = v;
       if (field === "alias") opts.alias = v; else opts.channel = v;
       save();
-      if (!st.active) $("lcdChan").textContent = sanitizeChannel($("channel").value) || "—";
+      if (!st.active) showChan();
     }
     $("lcdEdit").classList.remove("show");
     renderLcd();
   }
   function runRow(key){
-    if (key === "alias" || key === "channel"){ openEdit(key); return; }
+    if (key === "alias"){ openEdit("alias"); return; }
+    if (key === "priv"){ openEdit("channel"); return; }
+    if (key === "chan" || key === "sub"){ if (key === "sub" && chanParts().priv) return; startAdj(key); return; }
     if (key === "skin"){ st.scr = "skin"; st.ssel = Math.max(0, SKIN_KEYS.indexOf(opts.skin)); renderLcd(); return; }
     if (key.indexOf("skin:") === 0){ st.scr = "config"; applySkin(key.slice(5)); return; }
     if (key === "mode"){ run(opts.mode === "hold" ? "mode-toggle" : "mode-hold"); renderLcd(); return; }
@@ -1230,6 +1324,7 @@ const GW = (() => {
   function softKey(k){
     if (st.editing) return;
     ensureCtx();
+    if (st.adj){ adjKey(k); return; }
     const scr = lcdScreen();
     if (k === "menu"){
       if (scr === "skin"){ st.scr = "config"; applySkin(opts.skin); return; }
@@ -1319,8 +1414,8 @@ const GW = (() => {
     const sv = await checkServer();
     add(sv.ok ? "ok" : "bad", t("dSrv") + " · " + (opts.server.host || "0.peerjs.com"), sv.ok ? t("dSrvOk", { ms:sv.ms || "<1" }) : t("dSrvBad"));
     if (!st.active) add("info", t("dChan"), t("dChanOff"));
-    else if (st.members.size <= 1) add("warn", t("dChan"), t("dChanSolo", { c:st.channel }));
-    else add("ok", t("dChan"), t("dChanOk", { c:st.channel, n:st.members.size, r:t(st.role === "host" ? "dRoleHost" : "dRoleClient") }));
+    else if (st.members.size <= 1) add("warn", t("dChan"), t("dChanSolo", { c:chanLabel(st.chanText) }));
+    else add("ok", t("dChan"), t("dChanOk", { c:chanLabel(st.chanText), n:st.members.size, r:t(st.role === "host" ? "dRoleHost" : "dRoleClient") }));
     for (const id of st.members.keys()){
       if (id === st.selfId) continue;
       const ps = await peerState(st.calls.get(id));
@@ -1360,9 +1455,9 @@ const GW = (() => {
 
   /* ---------- accions ---------- */
   function copyLink(auto){
-    const ch = sanitizeChannel(st.active ? st.channel : $("channel").value);
+    const ch = chanCanon(st.active ? st.chanText : $("channel").value);
     if (!validChannel(ch)){ toast(t("errChannel")); return; }
-    const url = location.origin + location.pathname + "?canal=" + encodeURIComponent(ch) + (auto === true ? "&auto=1" : "");
+    const url = location.origin + location.pathname + chanQuery(ch) + (auto === true ? "&auto=1" : "");
     const fail = () => openWin(t("aCopyLink"), "<p>" + esc(t("copyFail")) + '</p><input type="text" readonly style="width:100%" value="' + esc(url) + '">');
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => toast(t("copied")), fail);
@@ -1374,7 +1469,7 @@ const GW = (() => {
     connect, disconnect, copylink:() => copyLink(false), copyauto:() => copyLink(true), pttkey:keyWin,
     manual:() => { location.href = "HLP%20guaitaWalkie-ajuda.html"; },
     install:() => openWin(t("instTitle"), t("instIOS") + t("instOther") + t("instNote")),
-    random:() => { if (!st.active){ $("channel").value = randomChannel(); $("lcdChan").textContent = $("channel").value; } },
+    random:() => { if (!st.active){ $("channel").value = randomChannel(); opts.channel = $("channel").value; save(); showChan(); renderLcd(); } },
     "mode-hold":() => { setTx(false); opts.mode = "hold"; save(); applyLang(); },
     "mode-toggle":() => { setTx(false); opts.mode = "toggle"; save(); applyLang(); },
     sounds:() => { opts.sounds = !opts.sounds; save(); refreshMenu(); },
@@ -1389,8 +1484,8 @@ const GW = (() => {
   };
 
   /* ---------- menú hamburguesa ---------- */
-  function openDrawer(){
-    const d = $("drawer"); d.classList.add("show"); d.setAttribute("aria-hidden", "false");
+  function openDrawer(fromLogo){
+    const d = $("drawer"); d.classList.toggle("fromLogo", !!fromLogo); d.classList.add("show"); d.setAttribute("aria-hidden", "false");
     $("menuBtn").setAttribute("aria-expanded", "true");
     const first = d.querySelector(".grp.open .gb button:not(:disabled)") || d.querySelector(".gh"); if (first) first.focus();
   }
@@ -1401,7 +1496,8 @@ const GW = (() => {
   }
   function wireMenu(){
     const d = $("drawer");
-    $("menuBtn").addEventListener("click", (ev) => { ev.stopPropagation(); openDrawer(); });
+    $("menuBtn").addEventListener("click", (ev) => { ev.stopPropagation(); openDrawer(false); });
+    document.querySelectorAll("[data-logo]").forEach((b) => b.addEventListener("click", (ev) => { ev.stopPropagation(); if ($("drawer").classList.contains("show")) closeMenus(); else openDrawer(true); }));
     $("menuClose").addEventListener("click", closeMenus);
     d.addEventListener("click", (ev) => {
       if (ev.target === d){ closeMenus(); return; }
@@ -1464,15 +1560,18 @@ const GW = (() => {
   function init(){
     load();
     let qc = "";
-    try { qc = sanitizeChannel(new URLSearchParams(location.search).get("canal") || ""); } catch (e) {}
+    try {
+      const q = new URLSearchParams(location.search), c = q.get("canal") || "", sb = q.get("sub");
+      qc = chanCanon(c + (sb && /^\d{1,2}$/.test(sb) && /^\d{1,2}$/.test(c.trim()) ? "·" + sb : ""));
+    } catch (e) {}
     $("alias").value = opts.alias;
-    $("channel").value = qc || opts.channel || randomChannel();
+    $("channel").value = qc || opts.channel || "1";
     $("ovl").addEventListener("click", (ev) => { if (ev.target.id === "ovl") closeWin(); });
     document.querySelectorAll("#setup [data-act]").forEach((b) => b.addEventListener("click", () => run(b.dataset.act)));
-    $("channel").addEventListener("input", () => { if (!st.active) $("lcdChan").textContent = sanitizeChannel($("channel").value) || "—"; });
+    $("channel").addEventListener("input", () => { if (!st.active) showChan(); });
     $("channel").addEventListener("keydown", (ev) => { if (ev.key === "Enter") connect(); });
     document.addEventListener("pointerdown", () => { if (st.active) resumeAudios(); }, true);
-    wireMenu(); wirePtt(); wireWalkie(); setNeedle(VU_MIN);
+    wireMenu(); wirePtt(); wireWalkie(); buildLedVu(); setNeedle(VU_MIN);
     document.body.dataset.skin = opts.skin; document.body.dataset.layout = opts.skin === "a" ? "a" : "w";
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible"){ if (st.active) wake(true); ensureCtx(); }
@@ -1485,12 +1584,12 @@ const GW = (() => {
         navigator.serviceWorker.register("sw.js").catch(() => {});
     } catch (e) {}
     if (autoParam(location.search) && validChannel($("channel").value)){
-      log(t("logAuto", { c:$("channel").value }));
+      log(t("logAuto", { c:chanLabel($("channel").value) }));
       connect();
     }
   }
 
-  return { VERSION, I18N, opts, st, t, diagnose, resumeAudios, rxLevelNow, CFG, iceConfig, parseIceBlock, sanitizeChannel, validChannel, hostId, cleanAlias, randomChannel, callTargets, validRoster, keyMatches, keyLabel, autoParam, SKINS, applySkin, softKey,
+  return { VERSION, I18N, opts, st, t, diagnose, resumeAudios, setLeds, rxLevelNow, CFG, iceConfig, parseIceBlock, parseChan, chanCanon, chanKey, chanLabel, chanQuery, sanitizeChannel, validChannel, hostId, cleanAlias, randomChannel, callTargets, validRoster, keyMatches, keyLabel, autoParam, SKINS, applySkin, softKey,
            connect, disconnect, setTx, run, applyLang, serverOpts, init };
 })();
 window.GW = GW;
